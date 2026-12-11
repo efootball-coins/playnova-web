@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Car Race - PlayNova</title>
+  <style>
+    :root {
+      --navy-bg: #070B19;
+      --navy-overlay: rgba(7, 11, 25, 0.84);
+      --purple-bar: #7C3AED;
+      --purple-car: #6D28D9;
+      --purple-car-dark: #4C1D95;
+      --glass-blue: #93C5FD;
+      --road-gray: #272A34;
+      --dash-gray: #9CA3AF;
+      --green-btn: #16A34A;
+      --green-btn-hover: #15803D;
+      --white: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--navy-bg);
+      color: var(--white);
+    }
+
+    /* شاشة التحميل (5 ثواني) */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--navy-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 30;
+      transition: opacity 0.25s ease;
+    }
+
+    #loadingScreen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scene-frame {
+      width: 240px;
+      height: 148px;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 24px;
+    }
+
+    .progress-box {
+      width: 240px;
+      height: 12px;
+      background-color: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    #loadingBarFill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #8B5CF6, #6D28D9);
+      border-radius: 999px;
+      transition: width 0.06s linear;
+    }
+
+    .loading-label {
+      color: var(--white);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    /* شاشة اللعب */
+    #gameScreen {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--navy-bg);
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-top-left {
+      position: absolute;
+      top: 18px;
+      left: 16px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #scoreDisplay {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--white);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+      line-height: 1.15;
+    }
+
+    .move-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 4px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    /* شاشة الخسارة GAME OVER */
+    #gameOverOverlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--navy-overlay);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 68px 24px 36px;
+      z-index: 20;
+      text-align: center;
+    }
+
+    #gameOverOverlay.active {
+      display: flex;
+    }
+
+    .gameover-center {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gameover-title {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: 1.5px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    #finalScoreText {
+      font-size: 22px;
+      font-weight: 800;
+      color: #E2E8F0;
+    }
+
+    #earnedPlayNovaText {
+      font-size: 18px;
+      font-weight: 800;
+      color: #C4B5FD;
+      background: rgba(109, 40, 217, 0.25);
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      padding: 8px 18px;
+      border-radius: 999px;
+    }
+
+    #playAgainBtn {
+      width: 100%;
+      max-width: 340px;
+      background-color: var(--green-btn);
+      color: var(--white);
+      border: none;
+      border-radius: 20px;
+      padding: 16px 24px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.4);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    #playAgainBtn:hover {
+      background-color: var(--green-btn-hover);
+    }
+
+    #playAgainBtn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <!-- شاشة التحميل (5 ثواني) -->
+  <section id="loadingScreen">
+    <div class="scene-frame">
+      <svg viewBox="0 0 240 148" width="240" height="148" xmlns="http://www.w3.org/2000/svg">
+        <!-- السماء الزرقاء -->
+        <rect x="0" y="0" width="240" height="96" fill="#38BDF8" />
+        <!-- الشمس الصفراء -->
+        <circle cx="192" cy="30" r="18" fill="#FACC15" />
+        <!-- الأرض والخط الأبيض -->
+        <rect x="0" y="96" width="240" height="52" fill="#1E293B" />
+        <line x1="0" y1="118" x2="240" y2="118" stroke="#FFFFFF" stroke-width="3.5" />
+        <!-- السيارة الحمراء -->
+        <g transform="translate(56, 54)">
+          <!-- هيكل السيارة -->
+          <path d="M12 42 L20 22 Q23 17 30 17 L76 17 Q83 17 87 23 L102 32 L114 34 Q118 35 118 40 L118 50 L6 50 L6 45 Q6 42 12 42 Z" fill="#EF4444" />
+          <!-- نوافذ السيارة -->
+          <path d="M27 22 L54 22 L54 34 L21 34 Z" fill="#E0F2FE" />
+          <path d="M60 22 L75 22 L85 34 L60 34 Z" fill="#E0F2FE" />
+          <!-- عجلتان -->
+          <circle cx="30" cy="52" r="11" fill="#0F172A" />
+          <circle cx="30" cy="52" r="5" fill="#CBD5E1" />
+          <circle cx="94" cy="52" r="11" fill="#0F172A" />
+          <circle cx="94" cy="52" r="5" fill="#CBD5E1" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="progress-box">
+      <div id="loadingBarFill"></div>
+    </div>
+    <div class="loading-label">Loading...</div>
+  </section>
+
+  <!-- شاشة اللعب -->
+  <main id="gameScreen">
+    <div class="hud-top-left">
+      <div id="scoreDisplay">SCORE: 0</div>
+      <div class="move-hint">Move left or right to avoid cars</div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+  </main>
+
+  <!-- شاشة الخسارة -->
+  <section id="gameOverOverlay">
+    <div class="gameover-center">
+      <h1 class="gameover-title">GAME OVER</h1>
+      <div id="finalScoreText">Score: 0</div>
+      <div id="earnedPlayNovaText">PlayNova Points: +0</div>
+    </div>
+    <button id="playAgainBtn" type="button">PLAY AGAIN</button>
+  </section>
+
+  <script>
+    const LOADING_DURATION_MS = 5000;
+    const LANE_COUNT = 3;
+
+    const savedUser = JSON.parse(localStorage.getItem("appUser") || "null");
+    const pointsStorageKey = savedUser && savedUser.uid
+      ? `appPoints_${savedUser.uid}`
+      : "appPoints_guest";
+
+    const loadingScreen = document.getElementById("loadingScreen");
+    const loadingBarFill = document.getElementById("loadingBarFill");
+    const gameScreen = document.getElementById("gameScreen");
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const finalScoreText = document.getElementById("finalScoreText");
+    const earnedPlayNovaText = document.getElementById("earnedPlayNovaText");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    const enemyPalette = [
+      { body: "#EF4444", roof: "#B91C1C" },
+      { body: "#F59E0B", roof: "#B45309" },
+      { body: "#10B981", roof: "#047857" },
+      { body: "#3B82F6", roof: "#1D4ED8" },
+      { body: "#EC4899", roof: "#BE185D" },
+      { body: "#14B8A6", roof: "#0F766E" }
+    ];
+
+    let viewWidth = window.innerWidth;
+    let viewHeight = window.innerHeight;
+    let roadLeft = 0;
+    let roadWidth = 0;
+    let laneWidth = 0;
+
+    let isLoading = true;
+    let isGameOver = false;
+    let score = 0;
+    let scoreFloat = 0;
+    let dashOffset = 0;
+
+    let currentLane = 1; // 0: يسار، 1: وسط، 2: يمين
+    let playerX = 0;
+    let playerY = 0;
+    let carWidth = 54;
+    let carHeight = 96;
+
+    let enemies = [];
+    let spawnTimer = 0;
+    let lastFrameTime = 0;
+    let pointsAwardedThisRun = false;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      viewWidth = window.innerWidth;
+      viewHeight = window.innerHeight;
+
+      canvas.width = Math.floor(viewWidth * dpr);
+      canvas.height = Math.floor(viewHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      roadWidth = Math.floor(viewWidth * 0.76);
+      roadLeft = Math.floor((viewWidth - roadWidth) / 2);
+      laneWidth = roadWidth / LANE_COUNT;
+
+      carWidth = Math.min(64, Math.max(40, Math.floor(laneWidth * 0.56)));
+      carHeight = Math.floor(carWidth * 1.78);
+
+      playerY = viewHeight - carHeight - 28;
+      playerX = getLaneCenterX(currentLane);
+    }
+
+    function getLaneCenterX(laneIndex) {
+      return roadLeft + laneWidth * laneIndex + laneWidth / 2;
+    }
+
+    function awardPlayNovaPoints(finalScore) {
+      if (pointsAwardedThisRun) return 0;
+      pointsAwardedThisRun = true;
+
+      const earned = Math.min(20, Math.floor(finalScore / 100));
+      if (earned > 0) {
+        try {
+          const prev = Number(localStorage.getItem(pointsStorageKey) || "0") || 0;
+          localStorage.setItem(pointsStorageKey, String(prev + earned));
+        } catch (e) {}
+      }
+      return earned;
+    }
+
+    function resetGame() {
+      isGameOver = false;
+      pointsAwardedThisRun = false;
+      score = 0;
+      scoreFloat = 0;
+      dashOffset = 0;
+      currentLane = 1;
+      playerX = getLaneCenterX(currentLane);
+      enemies = [];
+      spawnTimer = 0.45;
+      lastFrameTime = performance.now();
+
+      scoreDisplay.textContent = "SCORE: 0";
+      gameOverOverlay.classList.remove("active");
+    }
+
+    function triggerGameOver() {
+      if (isGameOver) return;
+      isGameOver = true;
+
+      const finalScore = Math.floor(score);
+      const earnedPoints = awardPlayNovaPoints(finalScore);
+
+      finalScoreText.textContent = `Score: ${finalScore}`;
+      earnedPlayNovaText.textContent = `PlayNova Points: +${earnedPoints}`;
+      gameOverOverlay.classList.add("active");
+    }
+
+    function setLaneFromScreenX(clientX) {
+      if (isLoading || isGameOver) return;
+      const third = viewWidth / 3;
+      if (clientX < third) {
+        currentLane = 0;
+      } else if (clientX < third * 2) {
+        currentLane = 1;
+      } else {
+        currentLane = 2;
+      }
+      playerX = getLaneCenterX(currentLane);
+    }
+
+    function spawnEnemyCar() {
+      const lane = Math.floor(Math.random() * LANE_COUNT);
+      const palette = enemyPalette[Math.floor(Math.random() * enemyPalette.length)];
+      const speedBoost = Math.min(240, score * 0.14);
+      const baseSpeed = 290 + Math.random() * 75 + speedBoost;
+
+      enemies.push({
+        lane,
+        x: getLaneCenterX(lane),
+        y: -carHeight - 20,
+        width: carWidth,
+        height: carHeight,
+        speed: baseSpeed,
+        bodyColor: palette.body,
+        roofColor: palette.roof
+      });
+    }
+
+    function drawRoad() {
+      // الطريق الرمادية الغامقة في الوسط (76% من العرض)
+      ctx.fillStyle = "#272A34";
+      ctx.fillRect(roadLeft, 0, roadWidth, viewHeight);
+
+      // خطان أبيضان على الجناب
+      ctx.fillStyle = "#FFFFFF";
+      const edgeLineWidth = 5;
+      ctx.fillRect(roadLeft, 0, edgeLineWidth, viewHeight);
+      ctx.fillRect(roadLeft + roadWidth - edgeLineWidth, 0, edgeLineWidth, viewHeight);
+
+      // خطوط متقطعة رمادية فاتحة تقسم الطريق إلى 3 مسارات
+      ctx.strokeStyle = "#9CA3AF";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([24, 22]);
+      ctx.lineDashOffset = -dashOffset;
+
+      for (let i = 1; i < LANE_COUNT; i++) {
+        const dividerX = roadLeft + laneWidth * i;
+        ctx.beginPath();
+        ctx.moveTo(dividerX, -20);
+        ctx.lineTo(dividerX, viewHeight + 20);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    function drawPlayerCar() {
+      const left = playerX - carWidth / 2;
+      const top = playerY;
+      const wheelW = Math.max(6, Math.floor(carWidth * 0.16));
+      const wheelH = Math.max(14, Math.floor(carHeight * 0.18));
+
+      // 4 عجلات كحلين
+      ctx.fillStyle = "#090D16";
+      ctx.beginPath();
+      ctx.roundRect(left - wheelW * 0.55, top + carHeight * 0.14, wheelW, wheelH, 3);
+      ctx.roundRect(left + carWidth - wheelW * 0.45, top + carHeight * 0.14, wheelW, wheelH, 3);
+      ctx.roundRect(left - wheelW * 0.55, top + carHeight * 0.68, wheelW, wheelH, 3);
+      ctx.roundRect(left + carWidth - wheelW * 0.45, top + carHeight * 0.68, wheelW, wheelH, 3);
+      ctx.fill();
+
+      // هيكل السيارة البنفسجي
+      ctx.fillStyle = "#6D28D9";
+      ctx.beginPath();
+      ctx.roundRect(left, top, carWidth, carHeight, 12);
+      ctx.fill();
+
+      // لمعة وسطية بنفسجية داكنة
+      ctx.fillStyle = "#4C1D95";
+      ctx.beginPath();
+      ctx.roundRect(left + carWidth * 0.14, top + carHeight * 0.22, carWidth * 0.72, carHeight * 0.54, 8);
+      ctx.fill();
+
+      // الزجاج الأزرق الفاتح
+      ctx.fillStyle = "#93C5FD";
+      ctx.beginPath();
+      ctx.roundRect(left + carWidth * 0.18, top + carHeight * 0.25, carWidth * 0.64, carHeight * 0.2, 5);
+      ctx.roundRect(left + carWidth * 0.2, top + carHeight * 0.54, carWidth * 0.6, carHeight * 0.15, 4);
+      ctx.fill();
+
+      // مصابيح أمامية
+      ctx.fillStyle = "#FEF08A";
+      ctx.fillRect(left + carWidth * 0.15, top + 3, carWidth * 0.2, 5);
+      ctx.fillRect(left + carWidth * 0.65, top + 3, carWidth * 0.2, 5);
+    }
+
+    function drawEnemyCars() {
+      enemies.forEach((enemy) => {
+        const left = enemy.x - enemy.width / 2;
+        const top = enemy.y;
+        const wheelW = Math.max(6, Math.floor(enemy.width * 0.16));
+        const wheelH = Math.max(14, Math.floor(enemy.height * 0.18));
+
+        // عجلات السيارة المنافسة
+        ctx.fillStyle = "#0F172A";
+        ctx.beginPath();
+        ctx.roundRect(left - wheelW * 0.55, top + enemy.height * 0.14, wheelW, wheelH, 3);
+        ctx.roundRect(left + enemy.width - wheelW * 0.45, top + enemy.height * 0.14, wheelW, wheelH, 3);
+        ctx.roundRect(left - wheelW * 0.55, top + enemy.height * 0.68, wheelW, wheelH, 3);
+        ctx.roundRect(left + enemy.width - wheelW * 0.45, top + enemy.height * 0.68, wheelW, wheelH, 3);
+        ctx.fill();
+
+        // هيكل السيارة المنافسة
+        ctx.fillStyle = enemy.bodyColor;
+        ctx.beginPath();
+        ctx.roundRect(left, top, enemy.width, enemy.height, 11);
+        ctx.fill();
+
+        // سقف داكن وزجاج
+        ctx.fillStyle = enemy.roofColor;
+        ctx.beginPath();
+        ctx.roundRect(left + enemy.width * 0.16, top + enemy.height * 0.24, enemy.width * 0.68, enemy.height * 0.5, 7);
+        ctx.fill();
+
+        ctx.fillStyle = "#E2E8F0";
+        ctx.beginPath();
+        ctx.roundRect(left + enemy.width * 0.2, top + enemy.height * 0.27, enemy.width * 0.6, enemy.height * 0.16, 4);
+        ctx.fill();
+      });
+    }
+
+    function checkCollision(enemy) {
+      const padX = 7;
+      const padY = 8;
+
+      const pLeft = playerX - carWidth / 2 + padX;
+      const pRight = playerX + carWidth / 2 - padX;
+      const pTop = playerY + padY;
+      const pBottom = playerY + carHeight - padY;
+
+      const eLeft = enemy.x - enemy.width / 2 + padX;
+      const eRight = enemy.x + enemy.width / 2 - padX;
+      const eTop = enemy.y + padY;
+      const eBottom = enemy.y + enemy.height - padY;
+
+      return pLeft < eRight && pRight > eLeft && pTop < eBottom && pBottom > eTop;
+    }
+
+    function updateGame(dt) {
+      if (isLoading || isGameOver) return;
+
+      const roadSpeed = 340 + Math.min(260, score * 0.16);
+      dashOffset = (dashOffset + roadSpeed * dt) % 46;
+
+      scoreFloat += dt * 45;
+      const newScore = Math.floor(scoreFloat);
+      if (newScore !== score) {
+        score = newScore;
+        scoreDisplay.textContent = `SCORE: ${score}`;
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnEnemyCar();
+        const minInterval = Math.max(0.45, 0.95 - score * 0.00035);
+        spawnTimer = minInterval + Math.random() * 0.35;
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const enemy = enemies[i];
+        enemy.x = getLaneCenterX(enemy.lane);
+        enemy.y += enemy.speed * dt;
+
+        if (checkCollision(enemy)) {
+          triggerGameOver();
+          return;
+        }
+
+        if (enemy.y > viewHeight + 120) {
+          enemies.splice(i, 1);
+        }
+      }
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+
+      updateGame(dt);
+
+      ctx.clearRect(0, 0, viewWidth, viewHeight);
+      drawRoad();
+      drawEnemyCars();
+      drawPlayerCar();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function startLoadingSequence() {
+      const startTime = performance.now();
+
+      function tickLoad(now) {
+        const elapsed = now - startTime;
+        const pct = Math.min(100, (elapsed / LOADING_DURATION_MS) * 100);
+        loadingBarFill.style.width = `${pct}%`;
+
+        if (elapsed < LOADING_DURATION_MS) {
+          requestAnimationFrame(tickLoad);
+        } else {
+          isLoading = false;
+          loadingScreen.classList.add("hidden");
+          setTimeout(() => {
+            loadingScreen.style.display = "none";
+          }, 260);
+          resetGame();
+        }
+      }
+
+      requestAnimationFrame(tickLoad);
+    }
+
+    gameScreen.addEventListener("pointerdown", (e) => {
+      setLaneFromScreenX(e.clientX);
+    });
+
+    playAgainBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resetGame();
+    });
+
+    gameOverOverlay.addEventListener("pointerdown", (e) => {
+      if (e.target !== playAgainBtn) {
+        resetGame();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      enemies.forEach((enemy) => {
+        enemy.width = carWidth;
+        enemy.height = carHeight;
+        enemy.x = getLaneCenterX(enemy.lane);
+      });
+    });
+
+    resizeCanvas();
+    lastFrameTime = performance.now();
+    requestAnimationFrame(gameLoop);
+    startLoadingSequence();
+  </script>
+</body>
+</html>

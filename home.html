@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayNova - الرئيسية</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg-light: #F8F9FD;
+      --card-bg: #FFFFFF;
+      --purple-main: #6D28D9;
+      --purple-mid: #7C3AED;
+      --purple-soft: #EDE9FE;
+      --orange-main: #F97316;
+      --orange-dark: #EA580C;
+      --pink-grad: linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%);
+      --header-grad: linear-gradient(135deg, #5B21B6 0%, #7C3AED 55%, #9333EA 100%);
+      --text-dark: #111827;
+      --text-muted: #6B7280;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      padding-bottom: 102px;
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .top-header {
+      background: var(--header-grad);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(109, 40, 217, 0.22);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .user-text {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-email {
+      font-size: 11.5px;
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .points-box {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 7px 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0 10px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .more-pill {
+      background-color: var(--purple-soft);
+      color: var(--purple-main);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .h-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .h-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quiz-card {
+      min-width: 195px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.06);
+      border: 1px solid #EEF0F6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .quiz-card-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .quiz-thumb {
+      width: 100%;
+      height: 96px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #F3E8FF, #E0E7FF);
+    }
+
+    .quiz-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .free-badge {
+      align-self: center;
+      text-align: center;
+      background-color: var(--purple-soft);
+      color: var(--purple-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .quiz-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-dark);
+    }
+
+    .start-quiz-btn {
+      width: 100%;
+      background-color: var(--orange-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .start-quiz-btn:hover {
+      background-color: var(--orange-dark);
+    }
+
+    .game-card {
+      min-width: 124px;
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 5px 14px rgba(17, 24, 39, 0.05);
+      border: 1px solid #EEF0F6;
+      text-align: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .game-thumb {
+      height: 74px;
+      border-radius: 13px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .game-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .game-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .event-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      background: #1F2937;
+    }
+
+    .event-banner {
+      height: 155px;
+      background: linear-gradient(135deg, #374151, #111827);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      color: #D1D5DB;
+      filter: grayscale(70%);
+    }
+
+    .event-gray-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(55, 65, 81, 0.62);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+
+    .ended-badge {
+      align-self: flex-start;
+      background-color: var(--danger);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .event-info {
+      color: #FFFFFF;
+    }
+
+    .event-info h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .event-info p {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .vouchers-empty-state {
+      min-height: 55vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 16px;
+    }
+
+    .vouchers-empty-text {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    .store-game-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+
+    .store-game-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+      border: 1.5px solid #E2E8F0;
+    }
+
+    .store-game-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .store-game-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text-dark);
+      line-height: 1.25;
+    }
+
+    .store-game-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .store-cards-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 2px 14px;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .store-cards-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .coin-pack-card {
+      min-width: 146px;
+      width: 146px;
+      flex-shrink: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background-color: var(--card-bg);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+      border: 1px solid #EDE9FE;
+      scroll-snap-align: start;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .coin-pack-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(109, 40, 217, 0.16);
+    }
+
+    .coin-pack-top {
+      background: var(--pink-grad);
+      padding: 14px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .coin-pack-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .coin-pack-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .coin-pack-amount {
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .coin-pack-bottom {
+      background-color: var(--card-bg);
+      padding: 11px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .coin-pack-bottom i {
+      color: var(--purple-main);
+      font-size: 13px;
+    }
+
+    .convert-top-banner {
+      background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 60%, #8B5CF6 100%);
+      color: #FFFFFF;
+      border-radius: 0 0 32px 32px;
+      margin: -14px -14px 18px;
+      padding: 18px 18px 24px;
+      box-shadow: 0 12px 26px rgba(109, 40, 217, 0.25);
+    }
+
+    .convert-topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .convert-back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .convert-topbar-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .convert-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .convert-game-side {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .convert-game-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .convert-game-thumb {
+      width: 66px;
+      height: 66px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.15);
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
+    }
+
+    .convert-game-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .convert-pack-amount {
+      font-size: 16px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .convert-rules-heading {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0F172A;
+      margin-bottom: 10px;
+      text-align: right;
+    }
+
+    .convert-rules-card {
+      background-color: #F3E8FF;
+      border: 1px solid #E9D5FF;
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+
+    .convert-rules-list {
+      list-style: decimal;
+      padding-right: 20px;
+      color: #1E1B4B;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.75;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .convert-price-display {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #0F172A;
+      margin-bottom: 14px;
+    }
+
+    .convert-submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 900;
+      transition: all 0.2s ease;
+    }
+
+    .convert-submit-btn.ready {
+      background: linear-gradient(90deg, #6D28D9 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(109, 40, 217, 0.32);
+    }
+
+    .convert-submit-btn.ready:hover {
+      filter: brightness(1.05);
+    }
+
+    .convert-submit-btn.insufficient,
+    .convert-submit-btn:disabled {
+      background-color: #E5E7EB;
+      color: #9CA3AF;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .profile-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid #EEF0F6;
+      box-shadow: 0 5px 14px rgba(17, 24, 39, 0.04);
+    }
+
+    .vault-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .codes-btn {
+      background: var(--purple-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .menu-item {
+      background: var(--bg-light);
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+      cursor: pointer;
+      width: 100%;
+      text-align: right;
+    }
+
+    .logout-btn {
+      width: 100%;
+      background-color: var(--danger);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
+    }
+
+    .empty-state {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      border: 1px solid #EEF0F6;
+    }
+
+    .withdrawal-item {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid #EEF0F6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .back-link-btn {
+      background: var(--purple-soft);
+      color: var(--purple-main);
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .privacy-modal-box {
+      max-width: 430px;
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    .modal-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .close-x-btn {
+      background: #F3F4F6;
+      color: #111827;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .privacy-content {
+      font-size: 13px;
+      color: var(--text-dark);
+      line-height: 1.7;
+    }
+
+    .privacy-content p {
+      margin-bottom: 10px;
+    }
+
+    .privacy-content h4 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--purple-main);
+      margin: 10px 0 4px;
+    }
+
+    .confirm-question {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .confirm-exit-btn {
+      flex: 1;
+      background-color: var(--danger);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .primary-action-btn {
+      flex: 1;
+      background: var(--purple-main);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-action-btn {
+      background: #E5E7EB;
+      color: var(--text-dark);
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #D1D5DB;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 460px;
+      z-index: 100;
+    }
+
+    .bottom-nav-bar {
+      background: linear-gradient(90deg, var(--purple-main) 0%, var(--purple-mid) 100%);
+      border-radius: 24px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 28px rgba(109, 40, 217, 0.34);
+    }
+
+    .nav-item-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 2px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .nav-item-btn .nav-icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #FFFFFF;
+      background-color: transparent;
+      transition: all 0.18s ease;
+    }
+
+    .nav-item-btn .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .nav-item-btn.active .nav-icon-circle {
+      width: 44px;
+      height: 44px;
+      margin-top: -14px;
+      background-color: #FFFFFF;
+      color: var(--purple-main);
+      font-size: 18px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+    }
+
+    .nav-item-btn.active .nav-label {
+      font-weight: 800;
+    }
+
+    /* نافذة تأكيد تحويل الكوينز وخصم النقاط */
+    .coin-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+      direction: rtl;
+    }
+
+    .coin-modal-backdrop.open {
+      display: flex;
+    }
+
+    .coin-modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 20px 42px rgba(15, 23, 42, 0.28);
+      text-align: right;
+      color: var(--text-dark);
+    }
+
+    .coin-modal-warning-title {
+      color: #D97706;
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .coin-modal-body {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #374151;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .coin-modal-subnote {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .coin-terms-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      margin-bottom: 18px;
+      user-select: none;
+    }
+
+    .coin-terms-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: #1D6FE8;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .coin-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .coin-btn-cancel {
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      background-color: var(--purple-soft);
+      color: var(--text-dark);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .coin-btn-cancel:hover {
+      background-color: #DDD6FE;
+    }
+
+    .coin-btn-approve {
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      background-color: #374151;
+      color: #E5E7EB;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: not-allowed;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .coin-btn-approve.ready {
+      background-color: #1D6FE8;
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .coin-btn-approve.ready:hover {
+      background-color: #1558BD;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- الهيدر العلوي -->
+    <header class="top-header">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-text">
+          <div class="user-name" id="userName">اسم المستخدم</div>
+          <div class="user-email" id="userEmail">user@gmail.com</div>
+        </div>
+      </div>
+      <div class="points-box">
+        <i class="fa-solid fa-coins"></i>
+        <span id="pointsCount">0</span>
+      </div>
+    </header>
+
+    <!-- 1. الصفحة الرئيسية -->
+    <section id="page-home" class="page-section active">
+      <div class="section-header">
+        <h2 class="section-title">الأسئلة</h2>
+        <button class="more-pill" onclick="alert('عرض جميع أقسام الأسئلة')">المزيد</button>
+      </div>
+
+      <div class="h-scroll">
+        <div class="quiz-card">
+          <div class="quiz-card-top">
+            <div class="quiz-thumb">
+              <img src="photo.web/Asaila3ama.jpeg" alt="أسئلة عامة" />
+            </div>
+            <span class="free-badge">مجاني</span>
+            <div class="quiz-title">أسئلة عامة</div>
+          </div>
+          <button class="start-quiz-btn" onclick="window.location.href='Asaila3ama.html'">بدء الاختبار</button>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-card-top">
+            <div class="quiz-thumb">
+              <img src="photo.web/Math.jpeg" alt="رياضيات" />
+            </div>
+            <span class="free-badge">مجاني</span>
+            <div class="quiz-title">رياضيات</div>
+          </div>
+          <button class="start-quiz-btn" onclick="window.location.href='Math.html'">بدء الاختبار</button>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-card-top">
+            <div class="quiz-thumb">
+              <img src="photo.web/Trueflase.jpeg" alt="صح أو خطأ" />
+            </div>
+            <span class="free-badge">مجاني</span>
+            <div class="quiz-title">صح أو خطأ</div>
+          </div>
+          <button class="start-quiz-btn" onclick="window.location.href='Trueflase.html'">بدء الاختبار</button>
+        </div>
+
+        <div class="quiz-card">
+          <div class="quiz-card-top">
+            <div class="quiz-thumb">
+              <img src="photo.web/Languagetest.jpeg" alt="اختبار اللغة" />
+            </div>
+            <span class="free-badge">مجاني</span>
+            <div class="quiz-title">اختبار اللغة</div>
+          </div>
+          <button class="start-quiz-btn" onclick="window.location.href='Languagetest.html'">بدء الاختبار</button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">الألعاب</h2>
+        <button class="more-pill" onclick="alert('عرض جميع الألعاب')">المزيد</button>
+      </div>
+
+      <div class="h-scroll">
+        <div class="game-card" onclick="window.location.href='car-race.html'">
+          <div class="game-thumb">
+            <img src="photo.web/jeux.jpeg" alt="سباق السيارات" />
+          </div>
+          <div class="game-name">سباق السيارات</div>
+        </div>
+
+        <div class="game-card" onclick="window.location.href='merge-numbers.html'">
+          <div class="game-thumb">
+            <img src="photo.web/jeux1.jpeg" alt="ألعاب الدمج" />
+          </div>
+          <div class="game-name">ألعاب الدمج</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. صفحة الأحداث -->
+    <section id="page-events" class="page-section">
+      <div class="section-header">
+        <h2 class="section-title">الأحداث والمسابقات</h2>
+      </div>
+
+      <div class="event-card">
+        <div class="event-banner">🏆</div>
+        <div class="event-gray-overlay">
+          <span class="ended-badge">انتهت المسابقة</span>
+          <div class="event-info">
+            <h3>تحدي الأبطال الأسبوعي</h3>
+            <p>تم إغلاق باب المشاركة في هذه المسابقة</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="event-card">
+        <div class="event-banner">⚽</div>
+        <div class="event-gray-overlay">
+          <span class="ended-badge">انتهت المسابقة</span>
+          <div class="event-info">
+            <h3>بطولة كوينز الكرة</h3>
+            <p>انتهت فترة الجوائز الخاصة بهذا الحدث</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. صفحة القسيمة -->
+    <section id="page-coupon" class="page-section">
+      <div class="section-header">
+        <h2 class="section-title">القسيمة</h2>
+      </div>
+      <div class="vouchers-empty-state">
+        <p class="vouchers-empty-text">ليست هنالك<br />قسائم متاحة</p>
+      </div>
+    </section>
+
+    <!-- 4. صفحة المتجر -->
+    <section id="page-store" class="page-section">
+      <div class="section-header">
+        <h2 class="section-title">المتجر</h2>
+      </div>
+
+      <div class="store-game-header">
+        <div class="store-game-icon">
+          <img src="photo.web/fc_mobile.jpeg" alt="FC Mobile" />
+        </div>
+        <div>
+          <div class="store-game-title">FC Mobile</div>
+          <div class="store-game-sub">استبدل كوينزك بكوينز FC Mobile</div>
+        </div>
+      </div>
+
+      <div class="store-cards-row">
+        <div class="coin-pack-card" onclick="openConvertPage('FC Mobile', '100 كوينز', 10000, 'photo.web/fc_mobile.jpeg')">
+          <div class="coin-pack-top">
+            <div class="coin-pack-img">
+              <img src="photo.web/coins_fifa.jpeg" alt="100 كوينز FC Mobile" />
+            </div>
+            <div class="coin-pack-amount">100 كوينز</div>
+          </div>
+          <div class="coin-pack-bottom">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>10000 نقطة</span>
+          </div>
+        </div>
+
+        <div class="coin-pack-card" onclick="openConvertPage('FC Mobile', '500 كوينز', 45000, 'photo.web/fc_mobile.jpeg')">
+          <div class="coin-pack-top">
+            <div class="coin-pack-img">
+              <img src="photo.web/coins_fifa.jpeg" alt="500 كوينز FC Mobile" />
+            </div>
+            <div class="coin-pack-amount">500 كوينز</div>
+          </div>
+          <div class="coin-pack-bottom">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>45000 نقطة</span>
+          </div>
+        </div>
+
+        <div class="coin-pack-card" onclick="openConvertPage('FC Mobile', '1050 كوينز', 90000, 'photo.web/fc_mobile.jpeg')">
+          <div class="coin-pack-top">
+            <div class="coin-pack-img">
+              <img src="photo.web/coins_fifa.jpeg" alt="1050 كوينز FC Mobile" />
+            </div>
+            <div class="coin-pack-amount">1050 كوينز</div>
+          </div>
+          <div class="coin-pack-bottom">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>90000 نقطة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="store-game-header">
+        <div class="store-game-icon">
+          <img src="photo.web/pes.jpeg" alt="eFootball PES" />
+        </div>
+        <div>
+          <div class="store-game-title">eFootball PES</div>
+          <div class="store-game-sub">استبدل كوينزك بكوينز eFootball</div>
+        </div>
+      </div>
+
+      <div class="store-cards-row">
+        <div class="coin-pack-card" onclick="openConvertPage('eFootball PES', '130 كوينز', 130, 'photo.web/pes.jpeg')">
+          <div class="coin-pack-top">
+            <div class="coin-pack-img">
+              <img src="photo.web/cins_pes.jpeg" alt="130 كوينز eFootball PES" />
+            </div>
+            <div class="coin-pack-amount">130 كوينز</div>
+          </div>
+          <div class="coin-pack-bottom">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>130 نقطة</span>
+          </div>
+        </div>
+
+        <div class="coin-pack-card" onclick="openConvertPage('eFootball PES', '300 كوينز', 250, 'photo.web/pes.jpeg')">
+          <div class="coin-pack-top">
+            <div class="coin-pack-img">
+              <img src="photo.web/cins_pes.jpeg" alt="300 كوينز eFootball PES" />
+            </div>
+            <div class="coin-pack-amount">300 كوينز</div>
+          </div>
+          <div class="coin-pack-bottom">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>250 نقطة</span>
+          </div>
+        </div>
+
+        <div class="coin-pack-card" onclick="openConvertPage('eFootball PES', '770 كوينز', 500, 'photo.web/pes.jpeg')">
+          <div class="coin-pack-top">
+            <div class="coin-pack-img">
+              <img src="photo.web/cins_pes.jpeg" alt="770 كوينز eFootball PES" />
+            </div>
+            <div class="coin-pack-amount">770 كوينز</div>
+          </div>
+          <div class="coin-pack-bottom">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>500 نقطة</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- صفحة تحويل الكوينز -->
+    <section id="page-convert" class="page-section">
+      <div class="convert-top-banner">
+        <div class="convert-topbar-row">
+          <button type="button" class="convert-back-btn" onclick="switchPage('store')" aria-label="رجوع">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="convert-topbar-title">تحويل الكوينز</div>
+          <span style="width: 38px;"></span>
+        </div>
+
+        <div class="convert-summary-row">
+          <div class="convert-game-side">
+            <div class="convert-game-name" id="convertGameName">FC Mobile</div>
+          </div>
+
+          <div class="convert-game-thumb">
+            <img id="convertGameImage" src="photo.web/fc_mobile.jpeg" alt="صورة اللعبة" />
+          </div>
+
+          <div class="convert-pack-amount" id="convertPackAmount">100 كوينز</div>
+        </div>
+      </div>
+
+      <h3 class="convert-rules-heading">القوانين</h3>
+      <div class="convert-rules-card">
+        <ol class="convert-rules-list">
+          <li>قد تستغرق عملية تحويل الكوينز وإرسالها إلى حسابك مدة تصل حتى ساعة واحدة حسب الضغط.</li>
+          <li>يرجى التأكد من صحة جميع معلومات حساب اللعبة قبل إرسال الطلب وعدم التسرع في التأكيد.</li>
+          <li>قد يتأخر وصول الكوينز أو يُرفض الطلب في حال إدخال معلومات خاطئة أو استخدام طرق غير شرعية.</li>
+          <li>إذا لم تصلك الكوينز بعد مرور المدة المحددة دون وجود سبب واضح، يمكنك التواصل مع الدعم الفني.</li>
+        </ol>
+      </div>
+
+      <div class="convert-price-display" id="convertPointsCost">10000 نقطة</div>
+
+      <button type="button" id="convertConfirmBtn" class="convert-submit-btn insufficient" disabled onclick="executeCoinConversion()">
+        تحويل الكوينز
+      </button>
+    </section>
+
+    <!-- 5. صفحة حسابي -->
+    <section id="page-profile" class="page-section">
+      <div class="profile-card">
+        <div class="vault-row">
+          <div>
+            <div style="font-size: 16px; font-weight: 800;">الخزنة</div>
+            <div style="font-size: 12px; color: var(--text-muted);">تفعيل الأكواد والهدايا المحفوظة</div>
+          </div>
+          <button class="codes-btn" onclick="openCodesModal()">الأكواد</button>
+        </div>
+      </div>
+
+      <div class="profile-card">
+        <div style="font-size: 16px; font-weight: 800;">الإعدادات</div>
+        <div class="menu-list">
+          <button class="menu-item" onclick="switchPage('withdrawals')">
+            <span><i class="fa-solid fa-clock-rotate-left"></i> طلبات السحب</span>
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button class="menu-item" onclick="openSupportWhatsApp()">
+            <span><i class="fa-solid fa-headset"></i> الدعم الفني</span>
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button class="menu-item" onclick="openPrivacyModal()">
+            <span><i class="fa-solid fa-shield-halved"></i> سياسة الخصوصية</span>
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        </div>
+      </div>
+
+      <button class="logout-btn" onclick="openLogoutModal()">
+        <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+      </button>
+    </section>
+
+    <!-- صفحة طلبات السحب -->
+    <section id="page-withdrawals" class="page-section">
+      <button class="back-link-btn" onclick="switchPage('profile')">
+        <i class="fa-solid fa-arrow-right"></i> رجوع إلى حسابي
+      </button>
+      <div class="section-header">
+        <h2 class="section-title">طلبات السحب</h2>
+      </div>
+      <div id="withdrawalsContainer"></div>
+    </section>
+  </div>
+
+  <!-- نافذة إدخال الأكواد -->
+  <div id="codesModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">إدخال الكود</div>
+      <p style="font-size: 13px; color: var(--text-muted);">أدخل كود القسيمة</p>
+      <input type="text" id="promoCodeInput" class="code-input" autocomplete="off" />
+      <div class="modal-actions">
+        <button type="button" class="secondary-action-btn" onclick="closeCodesModal()">إغلاق</button>
+        <button type="button" class="primary-action-btn" onclick="submitPromoCode()">تفعيل الكود</button>
+      </div>
+      <div id="promoCodeMsg" style="margin-top: 10px; font-size: 13px; font-weight: 700; text-align: center;"></div>
+    </div>
+  </div>
+
+  <!-- نافذة سياسة الخصوصية -->
+  <div id="privacyModal" class="modal-backdrop">
+    <div class="modal-box privacy-modal-box">
+      <div class="modal-header-row">
+        <button class="close-x-btn" onclick="closePrivacyModal()" aria-label="إغلاق">✕</button>
+        <div class="modal-title" style="margin-bottom: 0;">سياسة الخصوصية</div>
+        <span style="width: 34px;"></span>
+      </div>
+      <div class="privacy-content">
+        <p>مرحباً بك في تطبيق PlayNova.</p>
+
+        <h4>1. البيانات التي نجمعها:</h4>
+        <p>عند تسجيل الدخول بحساب Google، نستخدم معلومات الحساب الأساسية (الاسم، البريد الإلكتروني، والصورة الشخصية) لتعريف حسابك داخل التطبيق.</p>
+
+        <h4>2. النقاط والأكواد:</h4>
+        <p>يتم حفظ رصيد النقاط وسجل استخدام الأكواد الترويجية المرتبط بحسابك على قاعدة البيانات السحابية وأيضاً محلياً على جهازك لضمان مزامنة الرصيد ومنع تكرار استخدام الكود.</p>
+
+        <h4>3. مشاركة البيانات:</h4>
+        <p>لا نقوم ببيع أو تأجير بياناتك الشخصية لأي طرف ثالث، وتُستخدم البيانات فقط لتشغيل ميزات التطبيق وتحسين التجربة.</p>
+
+        <h4>4. الدعم والتواصل:</h4>
+        <p>لأي استفسار حول الخصوصية أو الحساب، يمكنك التواصل مع الدعم الفني مباشرة من الإعدادات.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد تسجيل الخروج -->
+  <div id="logoutModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">تسجيل الخروج</div>
+      <p class="confirm-question">هل تريد تسجيل الخروج من حسابك؟</p>
+      <div class="modal-actions">
+        <button class="secondary-action-btn" style="flex: 1;" onclick="closeLogoutModal()">إلغاء</button>
+        <button class="confirm-exit-btn" onclick="logoutUser()">خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد الشروط وخصم النقاط -->
+  <div id="coinConvertModal" class="coin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="coinModalTitle">
+    <div class="coin-modal-card">
+      <div id="coinModalTitle" class="coin-modal-warning-title">
+        <span>⚠️</span>
+        <span>تنبيه مهم!</span>
+      </div>
+
+      <p class="coin-modal-body">
+        هل أنت متأكد من رغبتك في المتابعة؟ بالضغط على «موافق»، سيتم خصم الكوينز من رصيدك داخل تطبيق PlayNova وتحويلها إلى حسابك داخل اللعبة. لا يمكن التراجع عن هذه العملية بعد تأكيدها.
+      </p>
+
+      <p class="coin-modal-subnote">
+        اضغط على «موافق» للمتابعة أو «إلغاء» للتراجع.
+      </p>
+
+      <label class="coin-terms-label" for="coinTermsCheckbox">
+        <input type="checkbox" id="coinTermsCheckbox" class="coin-terms-checkbox" />
+        <span>أنا أوافق على الشروط والاحكام</span>
+      </label>
+
+      <div class="coin-modal-actions">
+        <button type="button" id="coinModalCancelBtn" class="coin-btn-cancel">إلغاء</button>
+        <button type="button" id="coinModalApproveBtn" class="coin-btn-approve" disabled>موافق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط السفلي للتنقل -->
+  <nav class="bottom-nav-wrap" aria-label="التنقل السفلي">
+    <div class="bottom-nav-bar">
+      <button type="button" class="nav-item-btn active" data-page="home" onclick="switchPage('home')">
+        <span class="nav-icon-circle"><i class="fa-solid fa-house"></i></span>
+        <span class="nav-label">الرئيسية</span>
+      </button>
+
+      <button type="button" class="nav-item-btn" data-page="events" onclick="switchPage('events')">
+        <span class="nav-icon-circle"><i class="fa-solid fa-calendar-days"></i></span>
+        <span class="nav-label">أحداث</span>
+      </button>
+
+      <button type="button" class="nav-item-btn" data-page="coupon" onclick="switchPage('coupon')">
+        <span class="nav-icon-circle"><i class="fa-solid fa-ticket"></i></span>
+        <span class="nav-label">القسيمة</span>
+      </button>
+
+      <button type="button" class="nav-item-btn" data-page="store" onclick="switchPage('store')">
+        <span class="nav-icon-circle"><i class="fa-solid fa-store"></i></span>
+        <span class="nav-label">المتجر</span>
+      </button>
+
+      <button type="button" class="nav-item-btn" data-page="profile" onclick="switchPage('profile')">
+        <span class="nav-icon-circle"><i class="fa-solid fa-user"></i></span>
+        <span class="nav-label">حسابي</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const savedUser = JSON.parse(localStorage.getItem("appUser") || "null");
+
+    if (!savedUser || !savedUser.uid) {
+      window.location.href = "index.html";
+    }
+
+    const pointsKey = `appPoints_${savedUser.uid}`;
+    const withdrawalsKey = `appWithdrawals_${savedUser.uid}`;
+
+    let userPoints = localStorage.getItem(pointsKey) !== null
+      ? Number(localStorage.getItem(pointsKey))
+      : 0;
+
+    let withdrawals = JSON.parse(localStorage.getItem(withdrawalsKey) || "[]");
+    let activeConversionPack = null;
+
+    const modalEl = document.getElementById("coinConvertModal");
+    const checkboxEl = document.getElementById("coinTermsCheckbox");
+    const approveBtn = document.getElementById("coinModalApproveBtn");
+    const cancelBtn = document.getElementById("coinModalCancelBtn");
+
+    function initUserHeader() {
+      const nameEl = document.getElementById("userName");
+      const emailEl = document.getElementById("userEmail");
+      const avatarEl = document.getElementById("userAvatar");
+
+      nameEl.textContent = savedUser.displayName;
+      emailEl.textContent = savedUser.email;
+
+      if (savedUser.photoURL) {
+        avatarEl.innerHTML = `<img src="${savedUser.photoURL}" alt="Avatar" />`;
+      } else {
+        avatarEl.textContent = (savedUser.email || "U").charAt(0).toUpperCase();
+      }
+
+      updatePointsUI();
+    }
+
+    function updatePointsUI() {
+      document.getElementById("pointsCount").textContent = userPoints.toLocaleString();
+      localStorage.setItem(pointsKey, String(userPoints));
+      refreshConvertButtonState();
+    }
+
+    function switchPage(pageName) {
+      document.querySelectorAll(".page-section").forEach((sec) => {
+        sec.classList.remove("active");
+      });
+      const target = document.getElementById("page-" + pageName);
+      if (target) target.classList.add("active");
+
+      const activeNavPage = pageName === "convert" ? "store" : pageName;
+      document.querySelectorAll(".nav-item-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.page === activeNavPage);
+      });
+
+      if (pageName === "withdrawals") {
+        renderWithdrawals();
+      }
+      if (pageName === "convert") {
+        refreshConvertButtonState();
+      }
+    }
+
+    function refreshConvertButtonState() {
+      const btn = document.getElementById("convertConfirmBtn");
+      if (!btn || !activeConversionPack) return;
+
+      const hasEnough = userPoints >= activeConversionPack.costPoints;
+      btn.disabled = !hasEnough;
+      btn.classList.toggle("ready", hasEnough);
+      btn.classList.toggle("insufficient", !hasEnough);
+    }
+
+    function openConvertPage(gameName, packLabel, costPoints, gameImageSrc) {
+      activeConversionPack = { gameName, packLabel, costPoints, gameImageSrc };
+
+      document.getElementById("convertGameName").textContent = gameName;
+      document.getElementById("convertPackAmount").textContent = packLabel;
+      document.getElementById("convertPointsCost").textContent = `${costPoints} نقطة`;
+
+      const imgEl = document.getElementById("convertGameImage");
+      if (imgEl && gameImageSrc) {
+        imgEl.src = gameImageSrc;
+        imgEl.alt = gameName;
+      }
+
+      refreshConvertButtonState();
+      switchPage("convert");
+    }
+
+    function syncApproveButtonState() {
+      const checked = Boolean(checkboxEl && checkboxEl.checked);
+      if (!approveBtn) return;
+      approveBtn.disabled = !checked;
+      approveBtn.classList.toggle("ready", checked);
+    }
+
+    function closeCoinConvertModal() {
+      if (modalEl) modalEl.classList.remove("open");
+      if (checkboxEl) checkboxEl.checked = false;
+      syncApproveButtonState();
+    }
+
+    function executeCoinConversion() {
+      if (!activeConversionPack) return;
+      if (userPoints < activeConversionPack.costPoints) {
+        refreshConvertButtonState();
+        return;
+      }
+
+      if (checkboxEl) checkboxEl.checked = false;
+      syncApproveButtonState();
+      if (modalEl) modalEl.classList.add("open");
+    }
+
+    if (checkboxEl) {
+      checkboxEl.addEventListener("change", syncApproveButtonState);
+    }
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", closeCoinConvertModal);
+    }
+
+    if (approveBtn) {
+      approveBtn.addEventListener("click", function () {
+        if (!checkboxEl || !checkboxEl.checked || !activeConversionPack) return;
+
+        const { gameName, packLabel, costPoints, gameImageSrc } = activeConversionPack;
+        if (userPoints < costPoints) {
+          closeCoinConvertModal();
+          refreshConvertButtonState();
+          return;
+        }
+
+        userPoints = Math.max(0, userPoints - costPoints);
+        updatePointsUI();
+
+        localStorage.setItem(
+          "pendingConversionPack",
+          JSON.stringify({
+            game: gameName,
+            pack: packLabel,
+            cost: costPoints,
+            img: gameImageSrc || "photo.web/pes.jpeg"
+          })
+        );
+
+        try {
+          localStorage.setItem("selectedCoinsLabel", packLabel);
+          sessionStorage.setItem("selectedCoinsLabel", packLabel);
+        } catch (_) {}
+
+        closeCoinConvertModal();
+        window.location.href = "convertform.html";
+      });
+    }
+
+    function renderWithdrawals() {
+      const container = document.getElementById("withdrawalsContainer");
+      if (!withdrawals.length) {
+        container.innerHTML = `<div class="empty-state">لا توجد بيانات</div>`;
+        return;
+      }
+      container.innerHTML = withdrawals
+        .map(
+          (item) => `
+          <div class="withdrawal-item">
+            <div>
+              <strong>${item.game} - ${item.pack}</strong>
+              <div style="color: var(--text-muted); font-size: 12px;">${item.date} • ${item.cost} نقطة</div>
+            </div>
+            <span style="color: var(--orange-dark); font-weight: 700;">${item.status}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function openCodesModal() {
+      document.getElementById("promoCodeInput").value = "";
+      const msgEl = document.getElementById("promoCodeMsg");
+      if (msgEl) msgEl.textContent = "";
+      document.getElementById("codesModal").classList.add("open");
+    }
+
+    function closeCodesModal() {
+      document.getElementById("codesModal").classList.remove("open");
+    }
+
+    const VALID_PROMO_CODE = "5rPtQqvGyb2NRpQ";
+    const PROMO_REWARD_POINTS = 100;
+
+    function getPromoUserId() {
+      const u = JSON.parse(localStorage.getItem("appUser") || "null");
+      return u && u.uid ? String(u.uid) : "guest";
+    }
+
+    function setPromoFeedback(message, isSuccess) {
+      const msgEl = document.getElementById("promoCodeMsg");
+      if (msgEl) {
+        msgEl.textContent = message;
+        msgEl.style.color = isSuccess ? "#15803D" : "#DC2626";
+      } else {
+        alert(message);
+      }
+    }
+
+    function submitPromoCode() {
+      const inputEl = document.getElementById("promoCodeInput");
+      if (!inputEl) return;
+
+      const enteredCode = inputEl.value.trim();
+      const uid = getPromoUserId();
+      const usedKey = `promoUsed_${VALID_PROMO_CODE}_${uid}`;
+      const localPointsKey = `appPoints_${uid}`;
+
+      if (!enteredCode || enteredCode !== VALID_PROMO_CODE) {
+        setPromoFeedback("كود القسيمة خاطئ", false);
+        return;
+      }
+
+      if (localStorage.getItem(usedKey) === "true") {
+        setPromoFeedback("لقد تم استخدام هذا الكود من قبل في هذا الحساب", false);
+        return;
+      }
+
+      localStorage.setItem(usedKey, "true");
+
+      const currentSavedPoints = Number(localStorage.getItem(localPointsKey) || "0") || 0;
+      const updatedPoints = currentSavedPoints + PROMO_REWARD_POINTS;
+      localStorage.setItem(localPointsKey, String(updatedPoints));
+
+      userPoints = updatedPoints;
+      updatePointsUI();
+
+      inputEl.value = "";
+      setPromoFeedback("مبروك! تمت إضافة 100 نقطة إلى حسابك", true);
+    }
+
+    function openSupportWhatsApp() {
+      window.open("https://wa.me/212669035532?s=t", "_blank", "noopener,noreferrer");
+    }
+
+    function openPrivacyModal() {
+      document.getElementById("privacyModal").classList.add("open");
+    }
+
+    function closePrivacyModal() {
+      document.getElementById("privacyModal").classList.remove("open");
+    }
+
+    function openLogoutModal() {
+      document.getElementById("logoutModal").classList.add("open");
+    }
+
+    function closeLogoutModal() {
+      document.getElementById("logoutModal").classList.remove("open");
+    }
+
+    function logoutUser() {
+      localStorage.removeItem("appUser");
+      window.location.href = "index.html";
+    }
+
+    initUserHeader();
+  </script>
+</body>
+</html>

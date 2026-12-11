@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأسئلة العامة - PlayNova</title>
+  <style>
+    :root {
+      --bg-page: #F5F3FF;
+      --card-white: #FFFFFF;
+      --navy-dark: #0F172A;
+      --purple-primary: #6D28D9;
+      --purple-hover: #5B21B6;
+      --purple-soft: #EDE9FE;
+      --purple-border: #DDD6FE;
+      --text-muted: #475569;
+      --green-correct: #16A34A;
+      --green-soft: #DCFCE7;
+      --red-wrong: #DC2626;
+      --red-soft: #FEE2E2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%);
+      color: var(--navy-dark);
+      min-height: 100vh;
+      padding: 16px 14px 36px;
+    }
+
+    .quiz-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* شريط العنوان والنقاط */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 6px 2px;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--purple-border);
+      background-color: var(--card-white);
+      color: var(--navy-dark);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.08);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background-color: var(--purple-soft);
+      transform: scale(1.04);
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      text-align: center;
+      flex: 1;
+    }
+
+    .points-badge {
+      background-color: var(--purple-soft);
+      color: var(--purple-primary);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.08);
+    }
+
+    /* منطقة العداد والوقت */
+    .status-panel {
+      background-color: var(--card-white);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.06);
+    }
+
+    .question-counter {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--purple-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #7C3AED 0%, #6D28D9 100%);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .countdown-number {
+      text-align: center;
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--purple-primary);
+      line-height: 1.1;
+    }
+
+    /* كارت السؤال والأجوبة */
+    .question-card {
+      background-color: var(--card-white);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 24px;
+      padding: 20px 16px;
+      box-shadow: 0 10px 24px rgba(109, 40, 217, 0.07);
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      text-align: center;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      background-color: var(--card-white);
+      color: var(--navy-dark);
+      border: 2px solid var(--purple-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--purple-primary);
+      background-color: #FAF8FF;
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct-answer {
+      background-color: var(--green-soft);
+      border-color: var(--green-correct);
+      color: #14532D;
+    }
+
+    .option-btn.wrong-answer {
+      background-color: var(--red-soft);
+      border-color: var(--red-wrong);
+      color: #7F1D1D;
+    }
+
+    /* شاشة النهاية */
+    .summary-card {
+      display: none;
+      background-color: var(--card-white);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 24px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(109, 40, 217, 0.1);
+    }
+
+    .summary-card.active {
+      display: block;
+    }
+
+    .summary-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 18px;
+      padding: 14px 10px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--purple-primary);
+    }
+
+    .save-status-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .save-status-text.saved {
+      color: #15803D;
+      background-color: var(--green-soft);
+      border-color: #86EFAC;
+    }
+
+    .save-status-text.error {
+      color: var(--red-wrong);
+      background-color: var(--red-soft);
+      border-color: #FCA5A5;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .home-btn {
+      width: 100%;
+      background-color: var(--purple-primary);
+      color: var(--card-white);
+      border: none;
+      border-radius: 18px;
+      padding: 15px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.28);
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .home-btn:hover:not(:disabled) {
+      background-color: var(--purple-hover);
+    }
+
+    .home-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* نافذة تأكيد الخروج */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 350px;
+      background-color: var(--card-white);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      border: 1.5px solid var(--purple-border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-yes-btn {
+      flex: 1;
+      background-color: var(--red-wrong);
+      color: var(--card-white);
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-no-btn {
+      flex: 1;
+      background-color: var(--purple-soft);
+      color: var(--purple-primary);
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-wrapper">
+    <!-- شريط العنوان والنقاط -->
+    <header class="top-header">
+      <button id="closeQuizBtn" class="close-btn" type="button" aria-label="إغلاق">×</button>
+      <h1 class="header-title">الأسئلة العامة</h1>
+      <div id="topPointsBadge" class="points-badge">0 نقطة</div>
+    </header>
+
+    <!-- منطقة الاختبار -->
+    <main id="quizActiveArea">
+      <section class="status-panel">
+        <div id="questionCounter" class="question-counter">السؤال 1 من 15</div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div id="countdownNumber" class="countdown-number">10</div>
+      </section>
+
+      <section class="question-card">
+        <div id="questionText" class="question-text">...</div>
+        <div id="optionsStack" class="options-stack"></div>
+      </section>
+    </main>
+
+    <!-- شاشة النهاية -->
+    <section id="summaryCard" class="summary-card">
+      <h2 class="summary-title">انتهى الاختبار!</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">الأجوبة الصحيحة</div>
+          <div id="correctCountDisplay" class="stat-value">0 / 15</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">النقاط المكتسبة</div>
+          <div id="earnedPointsDisplay" class="stat-value">+0</div>
+        </div>
+      </div>
+
+      <div id="saveStatusText" class="save-status-text">جاري حفظ النقاط...</div>
+
+      <button id="returnHomeBtn" class="home-btn" type="button" disabled>
+        العودة إلى الصفحة الرئيسية
+      </button>
+    </section>
+  </div>
+
+  <!-- نافذة تأكيد الخروج -->
+  <div id="exitModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-card">
+      <div id="exitModalTitle" class="modal-title">تأكيد الخروج</div>
+      <p class="modal-sub">هل تريد الخروج من اختبار الأسئلة العامة؟</p>
+      <div class="modal-btns">
+        <button id="confirmExitYes" class="modal-yes-btn" type="button">نعم</button>
+        <button id="confirmExitNo" class="modal-no-btn" type="button">لا</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTION_DURATION = 10; // 10 ثواني لكل سؤال
+    const POINTS_PER_CORRECT = 5; // 5 نقاط لكل جواب صحيح
+    const TOTAL_QUESTIONS = 15; // 15 سؤال عشوائي من بنك الـ 150 سؤال
+
+    const savedUser = JSON.parse(localStorage.getItem("appUser") || "null");
+    const pointsStorageKey = savedUser && savedUser.uid
+      ? `appPoints_${savedUser.uid}`
+      : "appPoints_guest";
+
+    let currentTotalPoints = localStorage.getItem(pointsStorageKey) !== null
+      ? Number(localStorage.getItem(pointsStorageKey)) || 0
+      : 0;
+
+    // بنك 150 سؤال عام متنوع
+    const questionBank = [
+      { q: "ما هي عاصمة المملكة المغربية؟", options: ["الرباط", "الدار البيضاء", "مراكش", "طنجة"], answer: "الرباط" },
+      { q: "كم عدد كواكب المجموعة الشمسية؟", options: ["8 كواكب", "7 كواكب", "9 كواكب", "10 كواكب"], answer: "8 كواكب" },
+      { q: "ما هو أسرع حيوان بري في العالم؟", options: ["الفهد (الشيتا)", "الأسد", "الغزال", "الحصان"], answer: "الفهد (الشيتا)" },
+      { q: "ما هو أكبر محيط على وجه الأرض؟", options: ["المحيط الهادئ", "المحيط الأطلسي", "المحيط الهندي", "المحيط المتجمد"], answer: "المحيط الهادئ" },
+      { q: "في أي قارة تقع مصر؟", options: ["أفريقيا", "آسيا", "أوروبا", "أمريكا"], answer: "أفريقيا" },
+      { q: "كم عدد أيام السنة الكبيسة؟", options: ["366 يوماً", "365 يوماً", "364 يوماً", "360 يوماً"], answer: "366 يوماً" },
+      { q: "ما هو أطول نهر في العالم؟", options: ["نهر النيل", "نهر الأمازون", "نهر الفرات", "نهر السين"], answer: "نهر النيل" },
+      { q: "ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟", options: ["النيتروجين", "الأكسجين", "ثاني أكسيد الكربون", "الهيليوم"], answer: "النيتروجين" },
+      { q: "كم يساوي ناتج 12 × 8؟", options: ["96", "88", "104", "86"], answer: "96" },
+      { q: "ما هي عملة اليابان؟", options: ["الين", "اليوان", "الوون", "البيزو"], answer: "الين" },
+      { q: "ما هو أصغر كوكب في المجموعة الشمسية؟", options: ["عطارد", "المريخ", "الزهرة", "نبتون"], answer: "عطارد" },
+      { q: "كم عدد ألوان قوس المطر التقليدية؟", options: ["7 ألوان", "5 ألوان", "6 ألوان", "8 ألوان"], answer: "7 ألوان" },
+      { q: "ما هو المعدن السائل في درجة حرارة الغرفة؟", options: ["الزئبق", "الحديد", "النحاس", "الألمنيوم"], answer: "الزئبق" },
+      { q: "ما هي أكبر دولة عربية من حيث المساحة؟", options: ["الجزائر", "السعودية", "السودان", "مصر"], answer: "الجزائر" },
+      { q: "في أي فصل من فصول السنة يبدأ فصل الربيع فلكياً في نصف الكرة الشمالي؟", options: ["مارس (آذار)", "يونيو (حزيران)", "سبتمبر (أيلول)", "ديسمبر (كانون الأول)"], answer: "مارس (آذار)" },
+      { q: "ما هو العضو المسؤول عن ضخ الدم في جسم الإنسان؟", options: ["القلب", "الرئة", "الكبد", "الكلى"], answer: "القلب" },
+      { q: "كم عدد أضلاع المثلث؟", options: ["3 أضلاع", "4 أضلاع", "5 أضلاع", "6 أضلاع"], answer: "3 أضلاع" },
+      { q: "ما هي اللغة الرسمية في البرازيل؟", options: ["البرتغالية", "الإسبانية", "الفرنسية", "الإنجليزية"], answer: "البرتغالية" },
+      { q: "ما هو أصلب مادة طبيعية معروفة على سطح الأرض؟", options: ["الألماس", "الذهب", "الجرانيت", "الكوارتز"], answer: "الألماس" },
+      { q: "كم دقيقة توجد في ثلاث ساعات؟", options: ["180 دقيقة", "120 دقيقة", "150 دقيقة", "210 دقائق"], answer: "180 دقيقة" },
+      { q: "ما هي عاصمة إسبانيا؟", options: ["مدريد", "برشلونة", "إشبيلية", "فالنسيا"], answer: "مدريد" },
+      { q: "أي كوكب يُعرف بالكوكب الأحمر؟", options: ["المريخ", "المشتري", "زحل", "أورانوس"], answer: "المريخ" },
+      { q: "كم عدد سور القرآن الكريم؟", options: ["114 سورة", "112 سورة", "115 سورة", "110 سور"], answer: "114 سورة" },
+      { q: "ما هو الحيوان الذي يُلقب بسفينة الصحراء؟", options: ["الجمل", "الحصان", "النعامة", "الغزال"], answer: "الجمل" },
+      { q: "ما هو أعمق نقطة في محيطات الأرض؟", options: ["خندق ماريانا", "خندق بورتوريكو", "خندق جاوة", "خندق تونغا"], answer: "خندق ماريانا" },
+      { q: "كم عدد لاعبي فريق كرة القدم الأساسيين في الملعب لكل فريق؟", options: ["11 لاعباً", "10 لاعبين", "12 لاعباً", "9 لاعبين"], answer: "11 لاعباً" },
+      { q: "ما هي عاصمة فرنسا؟", options: ["باريس", "ليون", "مارسيليا", "نيس"], answer: "باريس" },
+      { q: "ما هو أكبر كوكب في المجموعة الشمسية؟", options: ["المشتري", "زحل", "أورانوس", "نبتون"], answer: "المشتري" },
+      { q: "كم عدد قارات العالم؟", options: ["7 قارات", "6 قارات", "5 قارات", "8 قارات"], answer: "7 قارات" },
+      { q: "ما هو رمز الذهب في الجدول الدوري؟", options: ["Au", "Ag", "Fe", "Go"], answer: "Au" },
+      { q: "في أي مدينة يقع برج إيفل؟", options: ["باريس", "لندن", "روما", "برلين"], answer: "باريس" },
+      { q: "كم عدد ثواني الدقيقة الواحدة؟", options: ["60 ثانية", "100 ثانية", "30 ثانية", "90 ثانية"], answer: "60 ثانية" },
+      { q: "ما هو أبطأ حيوان ثديي على وجه الأرض؟", options: ["الكسلان", "السلحفاة", "القنفذ", "الكنغر"], answer: "الكسلان" },
+      { q: "ما هي عاصمة إيطاليا؟", options: ["روما", "ميلانو", "البندقية", "نابولي"], answer: "روما" },
+      { q: "كم عدد عظام جسم الإنسان البالغ تقريباً؟", options: ["206 عظمات", "180 عظمة", "250 عظمة", "150 عظمة"], answer: "206 عظمات" },
+      { q: "ما هو البحر الذي يفصل بين أوروبا وأفريقيا في مضيق جبل طارق؟", options: ["البحر الأبيض المتوسط", "البحر الأحمر", "بحر قزوين", "بحر العرب"], answer: "البحر الأبيض المتوسط" },
+      { q: "ما هي أكبر دولة في العالم من حيث المساحة؟", options: ["روسيا", "كندا", "الصين", "الولايات المتحدة"], answer: "روسيا" },
+      { q: "ما هو الكوكب المعروف بحلقاته الواضحة؟", options: ["زحل", "المريخ", "عطارد", "الزهرة"], answer: "زحل" },
+      { q: "كم يساوي ناتج 15 × 4؟", options: ["60", "55", "65", "45"], answer: "60" },
+      { q: "ما هي عاصمة المملكة المتحدة؟", options: ["لندن", "مانشستر", "ليفربول", "إدنبرة"], answer: "لندن" },
+      { q: "ما هو الغاز الذي تحتاجه النباتات للقيام بالبناء الضوئي؟", options: ["ثاني أكسيد الكربون", "النيتروجين", "الهيدروجين", "النيون"], answer: "ثاني أكسيد الكربون" },
+      { q: "ما هو الحيوان البحري الذي يملك ثمانية أذرع؟", options: ["الأخطبوط", "الدلفين", "القرش", "الفقمة"], answer: "الأخطبوط" },
+      { q: "في أي دولة تقع أهرامات الجيزة؟", options: ["مصر", "الأردن", "تونس", "العراق"], answer: "مصر" },
+      { q: "كم عدد الأشهر الهجرية؟", options: ["12 شهراً", "10 أشهر", "11 شهراً", "13 شهراً"], answer: "12 شهراً" },
+      { q: "ما هي عاصمة ألمانيا؟", options: ["برلين", "ميونخ", "هامبورغ", "فرانكفورت"], answer: "برلين" },
+      { q: "ما هو الجهاز المسؤول عن الهضم في جسم الإنسان؟", options: ["الجهاز الهضمي", "الجهاز التنفسي", "الجهاز العصبي", "الجهاز الدوري"], answer: "الجهاز الهضمي" },
+      { q: "ما هو أبعد كوكب عن الشمس في المجموعة الشمسية؟", options: ["نبتون", "أورانوس", "زحل", "المشتري"], answer: "نبتون" },
+      { q: "كم يساوي جذر العدد 81؟", options: ["9", "8", "7", "6"], answer: "9" },
+      { q: "ما هي عملة الولايات المتحدة الأمريكية؟", options: ["الدولار", "اليورو", "الجنيه", "الفرنك"], answer: "الدولار" },
+      { q: "ما هو أكبر حيوان على وجه الأرض؟", options: ["الحوت الأزرق", "الفيل الأفريقي", "الزرافة", "قرش الحوت"], answer: "الحوت الأزرق" },
+      { q: "ما هي عاصمة تركيا؟", options: ["أنقرة", "إسطنبول", "إزمير", "أنطاليا"], answer: "أنقرة" },
+      { q: "كم عدد حواس الإنسان التقليدية؟", options: ["5 حواس", "4 حواس", "6 حواس", "7 حواس"], answer: "5 حواس" },
+      { q: "ما هو رمز الماء الكيميائي؟", options: ["H2O", "CO2", "O2", "NaCl"], answer: "H2O" },
+      { q: "في أي قارة تقع أستراليا؟", options: ["أوقيانوسيا", "آسيا", "أوروبا", "أمريكا الجنوبية"], answer: "أوقيانوسيا" },
+      { q: "كم عدد سنوات العقد الواحد؟", options: ["10 سنوات", "20 سنة", "50 سنة", "100 سنة"], answer: "10 سنوات" },
+      { q: "كم عدد سنوات القرن الواحد؟", options: ["100 سنة", "50 سنة", "10 سنوات", "1000 سنة"], answer: "100 سنة" },
+      { q: "ما هي عاصمة البرتغال؟", options: ["لشبونة", "بورتو", "فارو", "كويمبرا"], answer: "لشبونة" },
+      { q: "ما هو الطائر الذي لا يستطيع الطيران ويشتهر في القطب الجنوبي؟", options: ["البطريق", "النسر", "النورس", "البوم"], answer: "البطريق" },
+      { q: "ما هو اللون الناتج عن مزج الأزرق مع الأصفر؟", options: ["الأخضر", "البنفسجي", "البرتقالي", "البني"], answer: "الأخضر" },
+      { q: "ما هو اللون الناتج عن مزج الأحمر مع الأصفر؟", options: ["البرتقالي", "الأخضر", "البنفسجي", "الوردي"], answer: "البرتقالي" },
+      { q: "ما هو اللون الناتج عن مزج الأحمر مع الأزرق؟", options: ["البنفسجي", "الأخضر", "البرتقالي", "الرمادي"], answer: "البنفسجي" },
+      { q: "ما هي عاصمة كندا؟", options: ["أوتاوا", "تورونتو", "فانكوفر", "مونتريال"], answer: "أوتاوا" },
+      { q: "كم عدد أسنان الإنسان البالغ الطبيعية كاملة؟", options: ["32 سناً", "28 سناً", "30 سناً", "36 سناً"], answer: "32 سناً" },
+      { q: "ما هو أكبر عضو خارجي في جسم الإنسان؟", options: ["الجلد", "الرأس", "اليد", "القدم"], answer: "الجلد" },
+      { q: "في أي مدينة يقع تمثال الحرية؟", options: ["نيويورك", "واشنطن", "لوس أنجلوس", "شيكاغو"], answer: "نيويورك" },
+      { q: "كم يساوي ناتج 25 × 4؟", options: ["100", "80", "90", "110"], answer: "100" },
+      { q: "ما هي عاصمة تونس؟", options: ["تونس", "صفاقس", "سوسة", "القيروان"], answer: "تونس" },
+      { q: "ما هي عاصمة الجزائر؟", options: ["الجزائر", "وهران", "قسنطينة", "عنابة"], answer: "الجزائر" },
+      { q: "ما هي عاصمة المملكة العربية السعودية؟", options: ["الرياض", "جدة", "مكة المكرمة", "الدمام"], answer: "الرياض" },
+      { q: "ما هي عاصمة دولة الإمارات العربية المتحدة؟", options: ["أبوظبي", "دبي", "الشارقة", "عجمان"], answer: "أبوظبي" },
+      { q: "ما هي عاصمة قطر؟", options: ["الدوحة", "الوكرة", "الخور", "الريان"], answer: "الدوحة" },
+      { q: "ما هي عاصمة الكويت؟", options: ["مدينة الكويت", "الجهراء", "حولي", "السالمية"], answer: "مدينة الكويت" },
+      { q: "ما هي عاصمة الأردن؟", options: ["عمّان", "الزرقاء", "إربد", "العقبة"], answer: "عمّان" },
+      { q: "ما هي عاصمة لبنان؟", options: ["بيروت", "طرابلس", "صيدا", "صور"], answer: "بيروت" },
+      { q: "ما هو أسرع طائر في الغوص الانقضاضي؟", options: ["الصقر الشاهين", "النسر الذهبي", "الغراب", "الحمامة"], answer: "الصقر الشاهين" },
+      { q: "ما هي أكبر صحراء حارة في العالم؟", options: ["الصحراء الكبرى", "صحراء جوبي", "صحراء كالاهاري", "صحراء موهافي"], answer: "الصحراء الكبرى" },
+      { q: "ما هو الكوكب الأقرب إلى الشمس؟", options: ["عطارد", "الزهرة", "الأرض", "المريخ"], answer: "عطارد" },
+      { q: "أي كوكب يُعد الأشد حرارة في المجموعة الشمسية؟", options: ["الزهرة", "عطارد", "المريخ", "المشتري"], answer: "الزهرة" },
+      { q: "كم عدد أوتار الجيتار الكلاسيكي القياسي؟", options: ["6 أوتار", "4 أوتار", "5 أوتار", "8 أوتار"], answer: "6 أوتار" },
+      { q: "في أي رياضة يُستخدم مصطلح 'الكش ملك'؟", options: ["الشطرنج", "التنس", "الجولف", "السباحة"], answer: "الشطرنج" },
+      { q: "كم عدد مربعات رقعة الشطرنج؟", options: ["64 مربعاً", "48 مربعاً", "72 مربعاً", "100 مربع"], answer: "64 مربعاً" },
+      { q: "ما هي عاصمة هولندا؟", options: ["أمستردام", "روتردام", "لاهاي", "أوترخت"], answer: "أمستردام" },
+      { q: "ما هي عاصمة بلجيكا؟", options: ["بروكسل", "أنتويرب", "غنت", "بروج"], answer: "بروكسل" },
+      { q: "ما هي عاصمة سويسرا؟", options: ["برن", "زيورخ", "جنيف", "بازل"], answer: "برن" },
+      { q: "ما هي عاصمة اليونان؟", options: ["أثينا", "سالونيك", "باتراس", "هيراكليون"], answer: "أثينا" },
+      { q: "ما هي عاصمة الهند؟", options: ["نيودلهي", "مومباي", "بنغالور", "تشيناي"], answer: "نيودلهي" },
+      { q: "ما هي عاصمة الصين؟", options: ["بكين", "شنغهاي", "غوانغتشو", "شنتشن"], answer: "بكين" },
+      { q: "ما هي عاصمة اليابان؟", options: ["طوكيو", "أوساكا", "كيوتو", "ناغويا"], answer: "طوكيو" },
+      { q: "ما هي عاصمة كوريا الجنوبية؟", options: ["سيول", "بوسان", "إنتشون", "دايغو"], answer: "سيول" },
+      { q: "كم عدد أيام شهر فبراير في السنة العادية؟", options: ["28 يوماً", "29 يوماً", "30 يوماً", "31 يوماً"], answer: "28 يوماً" },
+      { q: "كم عدد الأشهر التي تحتوي على 31 يوماً في السنة الميلادية؟", options: ["7 أشهر", "6 أشهر", "5 أشهر", "8 أشهر"], answer: "7 أشهر" },
+      { q: "ما هو العنصر الكيميائي الذي رمزه Fe؟", options: ["الحديد", "الفلور", "الفسفور", "الفرنسيوم"], answer: "الحديد" },
+      { q: "ما هو العنصر الكيميائي الذي رمزه O؟", options: ["الأكسجين", "الأوزميوم", "الذهب", "الأرجون"], answer: "الأكسجين" },
+      { q: "ما هو العنصر الكيميائي الذي رمزه C؟", options: ["الكربون", "الكالسيوم", "الكلور", "الكوبالت"], answer: "الكربون" },
+      { q: "ما هو الغاز الذي يملأ البالونات الطائرة غالباً لأمانه؟", options: ["الهيليوم", "الهيدروجين", "الميثان", "الأوزون"], answer: "الهيليوم" },
+      { q: "ما هو الجهاز الذي يقيس درجة الحرارة؟", options: ["الترمومتر", "البارومتر", "البوصلة", "الرادار"], answer: "الترمومتر" },
+      { q: "ما هي الأداة التي تُستخدم لتحديد الاتجاهات الجغرافية؟", options: ["البوصلة", "المسطرة", "العدسة", "الميزان"], answer: "البوصلة" },
+      { q: "في أي مدينة إيطالية توجد ساحة الكولوسيوم الأثرية؟", options: ["روما", "فلورنسا", "ميلانو", "فيرونا"], answer: "روما" },
+      { q: "ما هو الحيوان الذي يشتهر بقدرته على تغيير لون جلده للتمويه؟", options: ["الحرباء", "الضبع", "الثعلب", "الوشق"], answer: "الحرباء" },
+      { q: "ما هو أصغر طائر في العالم؟", options: ["الطائر الطنان", "العصفور الدوري", "السنونو", "الكناري"], answer: "الطائر الطنان" },
+      { q: "ما هي أكبر جزيرة في العالم؟", options: ["جرينلاند", "مدغشقر", "بورنيو", "سومطرة"], answer: "جرينلاند" },
+      { q: "ما هو المضيق الذي يربط البحر الأحمر بخليج عدن؟", options: ["باب المندب", "مضيق هرمز", "مضيق جبل طارق", "مضيق البوسفور"], answer: "باب المندب" },
+      { q: "ما هو المضيق الذي يربط الخليج العربي بخليج عمان؟", options: ["مضيق هرمز", "باب المندب", "مضيق ملقا", "مضيق دوفر"], answer: "مضيق هرمز" },
+      { q: "كم يساوي ناتج 100 - 37؟", options: ["63", "73", "53", "67"], answer: "63" },
+      { q: "كم يساوي ناتج 9 × 9؟", options: ["81", "72", "90", "89"], answer: "81" },
+      { q: "كم يساوي ناتج 144 ÷ 12؟", options: ["12", "11", "14", "10"], answer: "12" },
+      { q: "كم يساوي 50% من العدد 200؟", options: ["100", "50", "150", "20"], answer: "100" },
+      { q: "ما هو الشكل الهندسي الذي له 4 أضلاع متساوية و4 زوايا قائمة؟", options: ["المربع", "المستطيل", "المعين", "شبه المنحرف"], answer: "المربع" },
+      { q: "كم عدد زوايا السداسي المنتظم؟", options: ["6 زوايا", "5 زوايا", "7 زوايا", "8 زوايا"], answer: "6 زوايا" },
+      { q: "ما هي عاصمة الأرجنتين؟", options: ["بوينس آيرس", "ليما", "سانتياغو", "بوغوتا"], answer: "بوينس آيرس" },
+      { q: "ما هي اللغة الأكثر تحدثاً في أمريكا الجنوبية؟", options: ["الإسبانية", "البرتغالية", "الإنجليزية", "الفرنسية"], answer: "الإسبانية" },
+      { q: "ما هو أطول جبل في العالم من القاعدة إلى القمة؟", options: ["ماونا كيا", "إيفرست", "كي 2", "كليمنجارو"], answer: "ماونا كيا" },
+      { q: "ما هي أعلى قمة جبلية فوق مستوى سطح البحر؟", options: ["جبل إيفرست", "جبل طوبقال", "جبل ألبروس", "جبل كليمنجارو"], answer: "جبل إيفرست" },
+      { q: "أين يقع جبل طوبقال أعلى قمة في شمال أفريقيا؟", options: ["المغرب", "الجزائر", "تونس", "مصر"], answer: "المغرب" },
+      { q: "ما هي عملة الاتحاد الأوروبي الموحدة؟", options: ["اليورو", "الجنيه الإسترليني", "الدولار", "الكرونة"], answer: "اليورو" },
+      { q: "ما هو الجهاز الذي يضخ الهواء إلى الرئتين؟", options: ["القصبة الهوائية والرئتان", "المعدة", "الطحال", "المرارة"], answer: "القصبة الهوائية والرئتان" },
+      { q: "كم عدد الكلى الطبيعية في جسم الإنسان؟", options: ["كليتان", "كلية واحدة", "3 كلى", "4 كلى"], answer: "كليتان" },
+      { q: "ما هو الفيتامين الذي ينتجه الجلد عند التعرض لأشعة الشمس؟", options: ["فيتامين D", "فيتامين C", "فيتامين A", "فيتامين K"], answer: "فيتامين D" },
+      { q: "ما هي الفاكهة الغنية بفيتامين C وتُعرف بحمضياتها؟", options: ["البرتقال", "الموز", "التفاح", "العنب"], answer: "البرتقال" },
+      { q: "ما هو النبات الذي يُستخرج منه السكر بشكل أساسي؟", options: ["قصب السكر وبنجر السكر", "القمح", "الشعير", "الذرة"], answer: "قصب السكر وبنجر السكر" },
+      { q: "كم عدد أرجل العنكبوت؟", options: ["8 أرجل", "6 أرجل", "4 أرجل", "10 أرجل"], answer: "8 أرجل" },
+      { q: "كم عدد أرجل الحشرات عموماً؟", options: ["6 أرجل", "8 أرجل", "4 أرجل", "2 رجل"], answer: "6 أرجل" },
+      { q: "ما هو أسرع حيوان بحري؟", options: ["سمكة الشراع", "الدلفين", "الحوت القاتل", "القرش الأبيض"], answer: "سمكة الشراع" },
+      { q: "في أي شهر ميلادي يبدأ شهر يناير؟", options: ["الشهر 1", "الشهر 2", "الشهر 3", "الشهر 12"], answer: "الشهر 1" },
+      { q: "ما هو الشهر الميلادي الثاني عشر؟", options: ["ديسمبر", "نوفمبر", "أكتوبر", "يناير"], answer: "ديسمبر" },
+      { q: "ما هي عاصمة السويد؟", options: ["ستوكهولم", "أوسلو", "كوبنهاغن", "هلسنكي"], answer: "ستوكهولم" },
+      { q: "ما هي عاصمة النرويج؟", options: ["أوسلو", "ستوكهولم", "كوبنهاغن", "ريكيافيك"], answer: "أوسلو" },
+      { q: "ما هي عاصمة الدنمارك؟", options: ["كوبنهاغن", "أوسلو", "ستوكهولم", "هلسنكي"], answer: "كوبنهاغن" },
+      { q: "ما هي عاصمة روسيا؟", options: ["موسكو", "سانت بطرسبرغ", "قازان", "سوتشي"], answer: "موسكو" },
+      { q: "ما هو الكوكب الذي يقع بين الأرض والمشتري؟", options: ["المريخ", "الزهرة", "زحل", "عطارد"], answer: "المريخ" },
+      { q: "ما هو الكوكب الذي يقع بين الزهرة والمريخ؟", options: ["الأرض", "عطارد", "المشتري", "زحل"], answer: "الأرض" },
+      { q: "ما هي الظاهرة التي تحدث عندما يمر القمر بين الشمس والأرض ويحجب ضوءها؟", options: ["كسوف الشمس", "خسوف القمر", "المد والجزر", "الشفق القطبي"], answer: "كسوف الشمس" },
+      { q: "ما هي الظاهرة التي تحدث عندما تقع الأرض بين الشمس والقمر؟", options: ["خسوف القمر", "كسوف الشمس", "المد والجزر", "الفصول الأربعة"], answer: "خسوف القمر" },
+      { q: "ما هو اسم المجرة التي تقع فيها مجموعتنا الشمسية؟", options: ["درب التبانة", "أندروميدا", "الفرس الأعظم", "الدوامة"], answer: "درب التبانة" },
+      { q: "كم عدد أيام الأسبوع؟", options: ["7 أيام", "5 أيام", "6 أيام", "8 أيام"], answer: "7 أيام" },
+      { q: "ما هو اليوم الذي يأتي مباشرة بعد الأربعاء؟", options: ["الخميس", "الثلاثاء", "الجمعة", "السبت"], answer: "الخميس" },
+      { q: "ما هو اليوم الذي يأتي مباشرة قبل الأحد؟", options: ["السبت", "الاثنين", "الجمعة", "الثلاثاء"], answer: "السبت" },
+      { q: "ما هي عاصمة المكسيك؟", options: ["مكسيكو سيتي", "غوادالاخارا", "مونتيري", "تيخوانا"], answer: "مكسيكو سيتي" },
+      { q: "ما هي اللغة الرسمية في الأرجنتين؟", options: ["الإسبانية", "البرتغالية", "الإيطالية", "الإنجليزية"], answer: "الإسبانية" },
+      { q: "كم عدد أضلاع الخماسي؟", options: ["5 أضلاع", "6 أضلاع", "4 أضلاع", "8 أضلاع"], answer: "5 أضلاع" },
+      { q: "كم يساوي ناتج 7 × 6؟", options: ["42", "36", "48", "40"], answer: "42" },
+      { q: "كم يساوي ناتج 8 × 7؟", options: ["56", "54", "64", "48"], answer: "56" },
+      { q: "كم يساوي ناتج 63 ÷ 9؟", options: ["7", "8", "6", "9"], answer: "7" },
+      { q: "ما هو العنصر الكيميائي الذي رمزه Na؟", options: ["الصوديوم", "النيتروجين", "النيون", "النيكل"], answer: "الصوديوم" },
+      { q: "ما هو العنصر الكيميائي الذي رمزه K؟", options: ["البوتاسيوم", "الكريبتون", "الزنك", "الكالسيوم"], answer: "البوتاسيوم" },
+      { q: "ما هو القمر الطبيعي الوحيد لكوكب الأرض؟", options: ["القمر", "تيتان", "فوبوس", "أوروبا"], answer: "القمر" },
+      { q: "ما هو أكبر قمر لكوكب زحل؟", options: ["تيتان", "إيو", "غانيميد", "فوبوس"], answer: "تيتان" },
+      { q: "في أي قارة تقع اليابان؟", options: ["آسيا", "أوروبا", "أوقيانوسيا", "أمريكا الشمالية"], answer: "آسيا" },
+      { q: "في أي قارة تقع كندا؟", options: ["أمريكا الشمالية", "أمريكا الجنوبية", "أوروبا", "آسيا"], answer: "أمريكا الشمالية" },
+      { q: "ما هي عاصمة تشيلي؟", options: ["سانتياغو", "ليما", "كيتو", "كاراكاس"], answer: "سانتياغو" },
+      { q: "ما هي عاصمة بيرو؟", options: ["ليما", "كوسكو", "بوغوتا", "لاباز"], answer: "ليما" },
+      { q: "ما هو الحيوان المعروف بطول رقبته الشديد؟", options: ["الزرافة", "النعامة", "الإبل", "الغزال"], answer: "الزرافة" },
+      { q: "ما هو الحيوان المعروف بخرطومه الطويل؟", options: ["الفيل", "وحيد القرن", "فرس النهر", "الخنزير البري"], answer: "الفيل" },
+      { q: "ما هو أكبر حيوان يعيش على اليابسة؟", options: ["الفيل الأفريقي", "وحيد القرن الأبيض", "فرس النهر", "الزرافة"], answer: "الفيل الأفريقي" },
+      { q: "كم عدد ألوان العلم المغربي؟", options: ["لونان (الأحمر والأخضر)", "3 ألوان", "4 ألوان", "لون واحد"], answer: "لونان (الأحمر والأخضر)" },
+      { q: "ما هو الشكل الموجود وسط العلم المغربي؟", options: ["نجمة خماسية خضراء", "هلال أخضر", "شمس صفراء", "نجمة سداسية"], answer: "نجمة خماسية خضراء" },
+      { q: "ما هي العملة الرسمية في المغرب؟", options: ["الدرهم المغربي", "الدينار", "الريال", "الجنيه"], answer: "الدرهم المغربي" },
+      { q: "في أي جهة من العالم يقع المغرب العربي؟", options: ["شمال غرب أفريقيا", "شرق أفريقيا", "جنوب أفريقيا", "وسط آسيا"], answer: "شمال غرب أفريقيا" },
+      { q: "كم يساوي ناتج 20 + 35 + 15؟", options: ["70", "65", "75", "60"], answer: "70" },
+      { q: "ما هو العدد الأولي الأصغر؟", options: ["2", "1", "3", "0"], answer: "2" },
+      { q: "كم صفراً يوجد في العدد مليون؟", options: ["6 أصفار", "5 أصفار", "7 أصفار", "9 أصفار"], answer: "6 أصفار" },
+      { q: "كم صفراً يوجد في العدد مليار؟", options: ["9 أصفار", "6 أصفار", "8 أصفار", "12 صفراً"], answer: "9 أصفار" }
+    ];
+
+    let selectedQuestions = [];
+    let currentQuestionIndex = 0;
+    let correctAnswersCount = 0;
+    let earnedSessionPoints = 0;
+    let isQuestionLocked = false;
+    let isPausedByModal = false;
+
+    let remainingSeconds = QUESTION_DURATION;
+    let tickInterval = null;
+    let advanceTimeout = null;
+    let audioCtx = null;
+
+    const topPointsBadge = document.getElementById("topPointsBadge");
+    const quizActiveArea = document.getElementById("quizActiveArea");
+    const questionCounter = document.getElementById("questionCounter");
+    const progressFill = document.getElementById("progressFill");
+    const countdownNumber = document.getElementById("countdownNumber");
+    const questionText = document.getElementById("questionText");
+    const optionsStack = document.getElementById("optionsStack");
+
+    const summaryCard = document.getElementById("summaryCard");
+    const correctCountDisplay = document.getElementById("correctCountDisplay");
+    const earnedPointsDisplay = document.getElementById("earnedPointsDisplay");
+    const saveStatusText = document.getElementById("saveStatusText");
+    const returnHomeBtn = document.getElementById("returnHomeBtn");
+
+    const exitModal = document.getElementById("exitModal");
+    const closeQuizBtn = document.getElementById("closeQuizBtn");
+    const confirmExitYes = document.getElementById("confirmExitYes");
+    const confirmExitNo = document.getElementById("confirmExitNo");
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function syncPointsNow() {
+      try {
+        localStorage.setItem(pointsStorageKey, String(currentTotalPoints));
+      } catch (e) {}
+    }
+
+    function updateHeaderPoints() {
+      topPointsBadge.textContent = `${currentTotalPoints} نقطة`;
+      syncPointsNow();
+    }
+
+    function playCorrectSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } catch (e) {}
+    }
+
+    function stopTimers() {
+      if (tickInterval) {
+        clearInterval(tickInterval);
+        tickInterval = null;
+      }
+      if (advanceTimeout) {
+        clearTimeout(advanceTimeout);
+        advanceTimeout = null;
+      }
+    }
+
+    function startQuestionTimer() {
+      stopTimers();
+      remainingSeconds = QUESTION_DURATION;
+      countdownNumber.textContent = remainingSeconds;
+      progressFill.style.width = "100%";
+
+      const startTime = Date.now();
+      const durationMs = QUESTION_DURATION * 1000;
+
+      tickInterval = setInterval(() => {
+        if (isPausedByModal || isQuestionLocked) return;
+
+        const elapsedMs = Date.now() - startTime;
+        const clampedElapsed = Math.min(elapsedMs, durationMs);
+        const widthPercent = Math.max(0, 100 - (clampedElapsed / durationMs) * 100);
+        progressFill.style.width = `${widthPercent}%`;
+
+        const secsLeft = Math.max(0, Math.ceil((durationMs - clampedElapsed) / 1000));
+        countdownNumber.textContent = secsLeft;
+
+        if (clampedElapsed >= durationMs) {
+          stopTimers();
+          handleTimeOutOrWrong(null);
+        }
+      }, 80);
+    }
+
+    function renderCurrentQuestion() {
+      isQuestionLocked = false;
+      const item = selectedQuestions[currentQuestionIndex];
+      questionCounter.textContent = `السؤال ${currentQuestionIndex + 1} من ${TOTAL_QUESTIONS}`;
+      questionText.textContent = item.q;
+      optionsStack.innerHTML = "";
+
+      const shuffledOptions = shuffleArray(item.options);
+      shuffledOptions.forEach((optText) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = optText;
+        btn.dataset.value = optText;
+        btn.addEventListener("click", () => handleOptionClick(btn));
+        optionsStack.appendChild(btn);
+      });
+
+      startQuestionTimer();
+    }
+
+    function handleOptionClick(clickedBtn) {
+      if (isQuestionLocked || isPausedByModal) return;
+      isQuestionLocked = true;
+      stopTimers();
+
+      const currentQ = selectedQuestions[currentQuestionIndex];
+      const allBtns = optionsStack.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      if (clickedBtn.dataset.value === currentQ.answer) {
+        clickedBtn.classList.add("correct-answer");
+        correctAnswersCount++;
+        earnedSessionPoints += POINTS_PER_CORRECT;
+        currentTotalPoints += POINTS_PER_CORRECT;
+        updateHeaderPoints();
+        playCorrectSound();
+      } else {
+        handleTimeOutOrWrong(clickedBtn);
+        return;
+      }
+
+      advanceTimeout = setTimeout(() => {
+        moveToNextStep();
+      }, 1100);
+    }
+
+    function handleTimeOutOrWrong(wrongBtn) {
+      isQuestionLocked = true;
+      stopTimers();
+      progressFill.style.width = "0%";
+      countdownNumber.textContent = "0";
+
+      const currentQ = selectedQuestions[currentQuestionIndex];
+      const allBtns = optionsStack.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.value === currentQ.answer) {
+          b.classList.add("correct-answer");
+        }
+      });
+
+      if (wrongBtn) {
+        wrongBtn.classList.add("wrong-answer");
+      }
+
+      advanceTimeout = setTimeout(() => {
+        moveToNextStep();
+      }, 1300);
+    }
+
+    function moveToNextStep() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < TOTAL_QUESTIONS) {
+        renderCurrentQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function persistPointsToStorage() {
+      saveStatusText.classList.remove("saved", "error");
+      saveStatusText.onclick = null;
+      saveStatusText.textContent = "جاري حفظ النقاط...";
+      returnHomeBtn.disabled = true;
+
+      setTimeout(() => {
+        try {
+          syncPointsNow();
+          saveStatusText.textContent = "تم حفظ النقاط بنجاح في حسابك.";
+          saveStatusText.classList.add("saved");
+          returnHomeBtn.disabled = false;
+        } catch (err) {
+          saveStatusText.textContent = "تعذر حفظ النقاط. اضغط هنا لإعادة المحاولة.";
+          saveStatusText.classList.add("error");
+          saveStatusText.onclick = persistPointsToStorage;
+          returnHomeBtn.disabled = true;
+        }
+      }, 350);
+    }
+
+    function finishQuiz() {
+      stopTimers();
+      quizActiveArea.style.display = "none";
+      summaryCard.classList.add("active");
+
+      correctCountDisplay.textContent = `${correctAnswersCount} / ${TOTAL_QUESTIONS}`;
+      earnedPointsDisplay.textContent = `+${earnedSessionPoints}`;
+
+      persistPointsToStorage();
+    }
+
+    function openExitModal() {
+      if (summaryCard.classList.contains("active")) {
+        syncPointsNow();
+        window.location.href = "home.html";
+        return;
+      }
+      isPausedByModal = true;
+      stopTimers();
+      exitModal.classList.add("open");
+    }
+
+    function closeExitModal() {
+      exitModal.classList.remove("open");
+      isPausedByModal = false;
+      if (!isQuestionLocked && !summaryCard.classList.contains("active")) {
+        renderCurrentQuestion();
+      }
+    }
+
+    closeQuizBtn.addEventListener("click", openExitModal);
+    confirmExitNo.addEventListener("click", closeExitModal);
+    confirmExitYes.addEventListener("click", () => {
+      syncPointsNow();
+      stopTimers();
+      window.location.href = "home.html";
+    });
+
+    returnHomeBtn.addEventListener("click", () => {
+      if (!returnHomeBtn.disabled) {
+        syncPointsNow();
+        window.location.href = "home.html";
+      }
+    });
+
+    function initQuiz() {
+      updateHeaderPoints();
+      selectedQuestions = shuffleArray(questionBank).slice(0, TOTAL_QUESTIONS);
+      renderCurrentQuestion();
+    }
+
+    initQuiz();
+  </script>
+</body>
+</html>

@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار اللغة - PlayNova</title>
+  <style>
+    :root {
+      --bg-page: #F5F3FF;
+      --card-white: #FFFFFF;
+      --navy-dark: #0F172A;
+      --purple-primary: #6D28D9;
+      --purple-hover: #5B21B6;
+      --purple-soft: #EDE9FE;
+      --purple-border: #DDD6FE;
+      --text-muted: #475569;
+      --green-correct: #16A34A;
+      --green-soft: #DCFCE7;
+      --red-wrong: #DC2626;
+      --red-soft: #FEE2E2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%);
+      color: var(--navy-dark);
+      min-height: 100vh;
+      padding: 16px 14px 36px;
+    }
+
+    .quiz-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* شريط العنوان والنقاط */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 6px 2px;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--purple-border);
+      background-color: var(--card-white);
+      color: var(--navy-dark);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.08);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background-color: var(--purple-soft);
+      transform: scale(1.04);
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      text-align: center;
+      flex: 1;
+    }
+
+    .points-badge {
+      background-color: var(--purple-soft);
+      color: var(--purple-primary);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.08);
+    }
+
+    /* منطقة العداد والوقت */
+    .status-panel {
+      background-color: var(--card-white);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.06);
+    }
+
+    .question-counter {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--purple-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #7C3AED 0%, #6D28D9 100%);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .countdown-number {
+      text-align: center;
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--purple-primary);
+      line-height: 1.1;
+    }
+
+    /* كارت السؤال والأجوبة */
+    .question-card {
+      background-color: var(--card-white);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 24px;
+      padding: 20px 16px;
+      box-shadow: 0 10px 24px rgba(109, 40, 217, 0.07);
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      text-align: center;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      background-color: var(--card-white);
+      color: var(--navy-dark);
+      border: 2px solid var(--purple-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--purple-primary);
+      background-color: #FAF8FF;
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct-answer {
+      background-color: var(--green-soft);
+      border-color: var(--green-correct);
+      color: #14532D;
+    }
+
+    .option-btn.wrong-answer {
+      background-color: var(--red-soft);
+      border-color: var(--red-wrong);
+      color: #7F1D1D;
+    }
+
+    /* شاشة النهاية */
+    .summary-card {
+      display: none;
+      background-color: var(--card-white);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 24px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(109, 40, 217, 0.1);
+    }
+
+    .summary-card.active {
+      display: block;
+    }
+
+    .summary-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 18px;
+      padding: 14px 10px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--purple-primary);
+    }
+
+    .save-status-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .save-status-text.saved {
+      color: #15803D;
+      background-color: var(--green-soft);
+      border-color: #86EFAC;
+    }
+
+    .save-status-text.error {
+      color: var(--red-wrong);
+      background-color: var(--red-soft);
+      border-color: #FCA5A5;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .home-btn {
+      width: 100%;
+      background-color: var(--purple-primary);
+      color: var(--card-white);
+      border: none;
+      border-radius: 18px;
+      padding: 15px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.28);
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .home-btn:hover:not(:disabled) {
+      background-color: var(--purple-hover);
+    }
+
+    .home-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* نافذة تأكيد الخروج */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 350px;
+      background-color: var(--card-white);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      border: 1.5px solid var(--purple-border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-yes-btn {
+      flex: 1;
+      background-color: var(--red-wrong);
+      color: var(--card-white);
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-no-btn {
+      flex: 1;
+      background-color: var(--purple-soft);
+      color: var(--purple-primary);
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-wrapper">
+    <!-- شريط العنوان والنقاط -->
+    <header class="top-header">
+      <button id="closeQuizBtn" class="close-btn" type="button" aria-label="إغلاق">×</button>
+      <h1 class="header-title">اختبار اللغة</h1>
+      <div id="topPointsBadge" class="points-badge">0 نقطة</div>
+    </header>
+
+    <!-- منطقة الاختبار -->
+    <main id="quizActiveArea">
+      <section class="status-panel">
+        <div id="questionCounter" class="question-counter">السؤال 1 من 15</div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div id="countdownNumber" class="countdown-number">10</div>
+      </section>
+
+      <section class="question-card">
+        <div id="questionText" class="question-text">...</div>
+        <div id="optionsStack" class="options-stack"></div>
+      </section>
+    </main>
+
+    <!-- شاشة النهاية -->
+    <section id="summaryCard" class="summary-card">
+      <h2 class="summary-title">انتهى اختبار اللغة!</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">الأجوبة الصحيحة</div>
+          <div id="correctCountDisplay" class="stat-value">0 / 15</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">النقاط المكتسبة</div>
+          <div id="earnedPointsDisplay" class="stat-value">+0</div>
+        </div>
+      </div>
+
+      <div id="saveStatusText" class="save-status-text">جاري حفظ النقاط...</div>
+
+      <button id="returnHomeBtn" class="home-btn" type="button" disabled>
+        العودة إلى الصفحة الرئيسية
+      </button>
+    </section>
+  </div>
+
+  <!-- نافذة تأكيد الخروج -->
+  <div id="exitModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-card">
+      <div id="exitModalTitle" class="modal-title">تأكيد الخروج</div>
+      <p class="modal-sub">هل تريد الخروج من اختبار اللغة؟</p>
+      <div class="modal-btns">
+        <button id="confirmExitYes" class="modal-yes-btn" type="button">نعم</button>
+        <button id="confirmExitNo" class="modal-no-btn" type="button">لا</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTION_DURATION = 10; // 10 ثواني لكل سؤال
+    const POINTS_PER_CORRECT = 10; // 10 نقاط لكل جواب صحيح
+    const TOTAL_QUESTIONS = 15; // 15 سؤال عشوائي من بنك الـ 150 سؤال لغوي
+
+    const savedUser = JSON.parse(localStorage.getItem("appUser") || "null");
+    const pointsStorageKey = savedUser && savedUser.uid
+      ? `appPoints_${savedUser.uid}`
+      : "appPoints_guest";
+
+    let currentTotalPoints = localStorage.getItem(pointsStorageKey) !== null
+      ? Number(localStorage.getItem(pointsStorageKey)) || 0
+      : 0;
+
+    // بنك 150 سؤال متنوع في اللغة (مفردات، مرادفات، أضداد، قواعد، وتراكيب)
+    const languageQuestionBank = [
+      { q: "ما مرادف كلمة (الوفاء)؟", options: ["الإخلاص", "الغدر", "النسيان", "التردد"], answer: "الإخلاص" },
+      { q: "ما ضد كلمة (الشجاعة)؟", options: ["الجبن", "الجراءة", "الإقدام", "العزم"], answer: "الجبن" },
+      { q: "ما جمع كلمة (كتاب)؟", options: ["كتب", "كتابان", "مكتبات", "كتيبة"], answer: "كتب" },
+      { q: "ما مفرد كلمة (أقلام)؟", options: ["قلم", "قلمة", "مقلمة", "إقلام"], answer: "قلم" },
+      { q: "ما مرادف كلمة (اليسر)؟", options: ["السهولة", "الصعوبة", "التعقيد", "المشقة"], answer: "السهولة" },
+      { q: "ما ضد كلمة (الكرم)؟", options: ["البخل", "السخاء", "الجود", "العطاء"], answer: "البخل" },
+      { q: "ما جمع كلمة (مدرسة)؟", options: ["مدارس", "مدرسون", "مدرسات", "مداريس"], answer: "مدارس" },
+      { q: "ما مفرد كلمة (نجوم)؟", options: ["نجم", "نجمة", "منجم", "أنجم"], answer: "نجم" },
+      { q: "ما مرادف كلمة (السرور)؟", options: ["الفرح", "الحزن", "القلق", "الأسى"], answer: "الفرح" },
+      { q: "ما ضد كلمة (الحضور)؟", options: ["الغياب", "الوجود", "المجيء", "اللقاء"], answer: "الغياب" },
+      { q: "أي كلمة من التالية تُعد فعلاً ماضياً؟", options: ["كتب", "يكتب", "اكتب", "كاتب"], answer: "كتب" },
+      { q: "أي كلمة من التالية تُعد فعلاً مضارعاً؟", options: ["يقرأ", "قرأ", "اقرأ", "قراءة"], answer: "يقرأ" },
+      { q: "أي كلمة من التالية تُعد فعل أمر؟", options: ["اجتهد", "يجتهد", "اجتهدت", "مجتهد"], answer: "اجتهد" },
+      { q: "ما مرادف كلمة (الحيوية)؟", options: ["النشاط", "الكسل", "الخمول", "الفتور"], answer: "النشاط" },
+      { q: "ما ضد كلمة (الوضوح)؟", options: ["الغموض", "الجلاء", "البيان", "الصفاء"], answer: "الغموض" },
+      { q: "ما جمع كلمة (طبيب)؟", options: ["أطباء", "طبيبات", "طباء", "مطابيب"], answer: "أطباء" },
+      { q: "ما مفرد كلمة (حدائق)؟", options: ["حديقة", "حدق", "محدقة", "أحدق"], answer: "حديقة" },
+      { q: "ما مرادف كلمة (الإتقان)؟", options: ["الإحكام", "الإهمال", "التقصير", "التسرع"], answer: "الإحكام" },
+      { q: "ما ضد كلمة (النفع)؟", options: ["الضرر", "الفائدة", "الخير", "الصلاح"], answer: "الضرر" },
+      { q: "أي كلمة مما يلي تُعد اسماً؟", options: ["مدينة", "ذهب", "إلى", "لم"], answer: "مدينة" },
+      { q: "أي كلمة مما يلي تُعد حرف جر؟", options: ["في", "الولد", "ركض", "جميل"], answer: "في" },
+      { q: "ما مرادف كلمة (العزيمة)؟", options: ["الإرادة القوية", "الضعف", "التراجع", "الاستسلام"], answer: "الإرادة القوية" },
+      { q: "ما ضد كلمة (الأمان)؟", options: ["الخوف", "الطمأنينة", "السلام", "السكينة"], answer: "الخوف" },
+      { q: "ما جمع كلمة (سفينة)؟", options: ["سفن", "سفينات", "سفائن", "كلاهما (سفن وسفائن)"], answer: "كلاهما (سفن وسفائن)" },
+      { q: "ما مفرد كلمة (أشجار)؟", options: ["شجرة", "شجر", "مشجرة", "شجير"], answer: "شجرة" },
+      { q: "ما مرادف كلمة (التواضع)؟", options: ["اللين وعدم التكبر", "الغرور", "الكبر", "الاستعلاء"], answer: "اللين وعدم التكبر" },
+      { q: "ما ضد كلمة (الصدق)؟", options: ["الكذب", "الوفاء", "الأمانة", "الوضوح"], answer: "الكذب" },
+      { q: "ما جمع كلمة (رجل)؟", options: ["رجال", "رجالات", "أرجل", "رجول"], answer: "رجال" },
+      { q: "ما مفرد كلمة (بحار)؟", options: ["بحر", "بحيرة", "إبحار", "بحّار"], answer: "بحر" },
+      { q: "ما مرادف كلمة (الغاية)؟", options: ["الهدف", "البداية", "الوسيلة", "العائق"], answer: "الهدف" },
+      { q: "ما ضد كلمة (الارتفاع)؟", options: ["الانخفاض", "العلو", "الصعود", "الشموخ"], answer: "الانخفاض" },
+      { q: "ما جمع كلمة (معلم)؟", options: ["معلمون", "تعليم", "معالم", "متعلمون"], answer: "معلمون" },
+      { q: "ما مفرد كلمة (قصص)؟", options: ["قصة", "قصاص", "مقص", "أقصوصة"], answer: "قصة" },
+      { q: "ما مرادف كلمة (المثابرة)؟", options: ["الاستمرار والصبر", "الانقطاع", "الملل", "التوقف"], answer: "الاستمرار والصبر" },
+      { q: "ما ضد كلمة (القوة)؟", options: ["الضعف", "المتانة", "الصلابة", "الشدة"], answer: "الضعف" },
+      { q: "ما جمع كلمة (طالب)؟", options: ["طلاب", "طلبات", "مطلوب", "طالبين"], answer: "طلاب" },
+      { q: "ما مفرد كلمة (عيون)؟", options: ["عين", "معين", "أعين", "عينة"], answer: "عين" },
+      { q: "ما مرادف كلمة (السكينة)؟", options: ["الهدوء والطمأنينة", "الاضطراب", "الضجيج", "التوتر"], answer: "الهدوء والطمأنينة" },
+      { q: "ما ضد كلمة (النجاح)؟", options: ["الفشل", "الفوز", "التفوق", "البلوغ"], answer: "الفشل" },
+      { q: "ما جمع كلمة (باب)؟", options: ["أبواب", "بوابات", "بوابون", "أبوابية"], answer: "أبواب" },
+      { q: "ما مفرد كلمة (جبال)؟", options: ["جبل", "جبلة", "جبلي", "جبالة"], answer: "جبل" },
+      { q: "ما مرادف كلمة (البراعة)؟", options: ["المهارة والتفوق", "العجز", "الخطأ", "الجهل"], answer: "المهارة والتفوق" },
+      { q: "ما ضد كلمة (الحق)؟", options: ["الباطل", "العدل", "الإنصاف", "الصواب"], answer: "الباطل" },
+      { q: "ما جمع كلمة (غرفة)؟", options: ["غرف", "غرفات", "مغارف", "غريف"], answer: "غرف" },
+      { q: "ما مفرد كلمة (أزهار)؟", options: ["زهرة", "زهر", "إزهار", "مزهر"], answer: "زهرة" },
+      { q: "ما مرادف كلمة (السخاء)؟", options: ["الكرم والعطاء", "الشح", "المنع", "الإمساك"], answer: "الكرم والعطاء" },
+      { q: "ما ضد كلمة (القديم)؟", options: ["الجديد", "العريق", "التليد", "الأثري"], answer: "الجديد" },
+      { q: "ما جمع كلمة (يوم)؟", options: ["أيام", "يومان", "مياومة", "يومية"], answer: "أيام" },
+      { q: "ما مفرد كلمة (شهور)؟", options: ["شهر", "إشهار", "شهير", "مشهور"], answer: "شهر" },
+      { q: "ما مرادف كلمة (النصرة)؟", options: ["التأييد والمساندة", "الخذلان", "الهزيمة", "التخلي"], answer: "التأييد والمساندة" },
+      { q: "ما ضد كلمة (السرعة)؟", options: ["البطء", "العجلة", "الاندفاع", "التسارع"], answer: "البطء" },
+      { q: "ما جمع كلمة (صديق)؟", options: ["أصدقاء", "صداقات", "صادقون", "مصدقون"], answer: "أصدقاء" },
+      { q: "ما مفرد كلمة (كتب)؟", options: ["كتاب", "مكتبة", "مكاتب", "كتابة"], answer: "كتاب" },
+      { q: "ما مرادف كلمة (الأمانة)؟", options: ["الصدق وحفظ العهد", "الخيانة", "الغش", "التفريط"], answer: "الصدق وحفظ العهد" },
+      { q: "ما ضد كلمة (الراحة)؟", options: ["التعب", "الدعة", "الاسترخاء", "الهدنة"], answer: "التعب" },
+      { q: "ما جمع كلمة (مدينة)؟", options: ["مدن", "مدنيات", "مادين", "تمدين"], answer: "مدن" },
+      { q: "ما مفرد كلمة (أنهار)؟", options: ["نهر", "نهرة", "أنهار", "نهرية"], answer: "نهر" },
+      { q: "ما مرادف كلمة (الإنصاف)؟", options: ["العدل", "الظلم", "الجور", "التحيز"], answer: "العدل" },
+      { q: "ما ضد كلمة (الغنى)؟", options: ["الفقر", "الثراء", "اليسار", "الوفرة"], answer: "الفقر" },
+      { q: "ما جمع كلمة (شارع)؟", options: ["شوارع", "شارعون", "تشريع", "مشروع"], answer: "شوارع" },
+      { q: "ما مفرد كلمة (علوم)؟", options: ["علم", "عالم", "معلم", "تعليم"], answer: "علم" },
+      { q: "ما مرادف كلمة (الابتكار)؟", options: ["الإبداع والاختراع", "التقليد الأعمى", "النسخ", "التكرار"], answer: "الإبداع والاختراع" },
+      { q: "ما ضد كلمة (القرب)؟", options: ["البعد", "الدنو", "الاقتراب", "المجاورة"], answer: "البعد" },
+      { q: "ما جمع كلمة (مفتاح)؟", options: ["مفاتيح", "مفتاحات", "فتاحون", "مفتوح"], answer: "مفاتيح" },
+      { q: "ما مفرد كلمة (رسائل)؟", options: ["رسالة", "مرسل", "إرسال", "رسول"], answer: "رسالة" },
+      { q: "ما مرادف كلمة (الخشية)؟", options: ["الخوف والرهبة", "الاطمئنان", "الجرأة", "اللامبالاة"], answer: "الخوف والرهبة" },
+      { q: "ما ضد كلمة (الصلح)؟", options: ["الخصومة", "السلام", "الوئام", "الوفاق"], answer: "الخصومة" },
+      { q: "ما جمع كلمة (قصة)؟", options: ["قصص", "قصوص", "قصاصات", "مقاصص"], answer: "قصص" },
+      { q: "ما مفرد كلمة (أوراق)؟", options: ["ورقة", "ورق", "أوراق", "وريقة"], answer: "ورقة" },
+      { q: "ما مرادف كلمة (الرفعة)؟", options: ["المكانة العالية", "الانحطاط", "الهبوط", "الدناءة"], answer: "المكانة العالية" },
+      { q: "ما ضد كلمة (الذكر)؟", options: ["النسيان", "التذكر", "الاستحضار", "الحفظ"], answer: "النسيان" },
+      { q: "ما جمع كلمة (سؤال)؟", options: ["أسئلة", "سؤالات", "مسائل", "سائلون"], answer: "أسئلة" },
+      { q: "ما مفرد كلمة (أجوبة)؟", options: ["جواب", "إجابة", "مجيب", "جوابات"], answer: "جواب" },
+      { q: "ما مرادف كلمة (التعاون)؟", options: ["التضامن والتآزر", "التنافر", "التخاذل", "الانفراد"], answer: "التضامن والتآزر" },
+      { q: "ما ضد كلمة (العلم)؟", options: ["الجهل", "المعرفة", "الإدراك", "الفهم"], answer: "الجهل" },
+      { q: "ما جمع كلمة (هدف)؟", options: ["أهداف", "أهاديف", "هدفيات", "هادفون"], answer: "أهداف" },
+      { q: "ما مفرد كلمة (أحلام)؟", options: ["حلم", "حالم", "حلمية", "أحلام"], answer: "حلم" },
+      { q: "ما مرادف كلمة (السداد)؟", options: ["الصواب والتوفيق", "الخطأ", "الزلل", "الانحراف"], answer: "الصواب والتوفيق" },
+      { q: "ما ضد كلمة (القبول)؟", options: ["الرفض", "الرضا", "الموافقة", "الاستحسان"], answer: "الرفض" },
+      { q: "ما جمع كلمة (بحيرة)؟", options: ["بحيرات", "بحار", "أبحر", "بحائر"], answer: "بحيرات" },
+      { q: "ما مفرد كلمة (أفكار)؟", options: ["فكرة", "تفكير", "مفكر", "فكري"], answer: "فكرة" },
+      { q: "ما مرادف كلمة (الرجاء)؟", options: ["الأمل", "اليأس", "القنوط", "الإحباط"], answer: "الأمل" },
+      { q: "ما ضد كلمة (الحياة)؟", options: ["الموت", "العيش", "البقاء", "الوجود"], answer: "الموت" },
+      { q: "ما جمع كلمة (طريق)؟", options: ["طرق", "طرقات", "كلاهما (طرق وطرقات)", "طرائق"], answer: "كلاهما (طرق وطرقات)" },
+      { q: "ما مفرد كلمة (أشعار)؟", options: ["شعر", "شاعر", "شعور", "مشاعر"], answer: "شعر" },
+      { q: "ما مرادف كلمة (المودة)؟", options: ["المحبة والألفة", "الكراهية", "العداء", "البغض"], answer: "المحبة والألفة" },
+      { q: "ما ضد كلمة (الفتح)؟", options: ["الإغلاق", "الاستهلال", "البدء", "الافتتاح"], answer: "الإغلاق" },
+      { q: "ما جمع كلمة (وردة)؟", options: ["ورود", "وردات", "كلاهما (ورود ووردات)", "أوراد"], answer: "كلاهما (ورود ووردات)" },
+      { q: "ما مفرد كلمة (أبواب)؟", options: ["باب", "بوابة", "بوّاب", "أبواب"], answer: "باب" },
+      { q: "ما مرادف كلمة (الجمال)؟", options: ["الحسن والروعة", "القبح", "الدمامة", "البشاعة"], answer: "الحسن والروعة" },
+      { q: "ما ضد كلمة (الزيادة)؟", options: ["النقصان", "النماء", "الكثرة", "الوفرة"], answer: "النقصان" },
+      { q: "ما جمع كلمة (كوكب)؟", options: ["كواكب", "كوكبات", "مكوكب", "أكواك"], answer: "كواكب" },
+      { q: "ما مفرد كلمة (أقمار)؟", options: ["قمر", "قمري", "مقمر", "أقمار"], answer: "قمر" },
+      { q: "ما مرادف كلمة (الربيع)؟", options: ["فصل الخصب والاعتدال", "القحط", "الجدب", "الجفاف"], answer: "فصل الخصب والاعتدال" },
+      { q: "ما ضد كلمة (الليل)؟", options: ["النهار", "المساء", "الغسق", "الظلام"], answer: "النهار" },
+      { q: "ما جمع كلمة (شمس)؟", options: ["شموس", "شمسيات", "مشمس", "شماسي"], answer: "شموس" },
+      { q: "ما مفرد كلمة (أنوار)؟", options: ["نور", "منير", "تنوير", "نوار"], answer: "نور" },
+      { q: "ما مرادف كلمة (الضياء)؟", options: ["النور والإشراق", "الظلمة", "العتمة", "الدجى"], answer: "النور والإشراق" },
+      { q: "ما ضد كلمة (السهل)؟", options: ["الوعر", "اللين", "الهين", "الميسور"], answer: "الوعر" },
+      { q: "ما جمع كلمة (عصفور)؟", options: ["عصافير", "عصفورات", "عصافر", "معصفر"], answer: "عصافير" },
+      { q: "ما مفرد كلمة (طيور)؟", options: ["طائر", "طيران", "مطار", "طيار"], answer: "طائر" },
+      { q: "ما مرادف كلمة (البشاشة)؟", options: ["طلاقة الوجه والابتسام", "العبوس", "التجهم", "القطوب"], answer: "طلاقة الوجه والابتسام" },
+      { q: "ما ضد كلمة (الوفرة)؟", options: ["الندرة", "الكثرة", "الغزارة", "الفيض"], answer: "الندرة" },
+      { q: "ما جمع كلمة (قلم)؟", options: ["أقلام", "قلمات", "مقالم", "قلامة"], answer: "أقلام" },
+      { q: "ما مفرد كلمة (أعمال)؟", options: ["عمل", "عامل", "معمل", "أعمال"], answer: "عمل" },
+      { q: "ما مرادف كلمة (الحلم)؟", options: ["الأناة وضبط النفس", "الطيش", "العجلة", "الغضب"], answer: "الأناة وضبط النفس" },
+      { q: "ما ضد كلمة (العطاء)؟", options: ["الحرمان", "البذل", "المنح", "الإعطاء"], answer: "الحرمان" },
+      { q: "ما جمع كلمة (شجرة)؟", options: ["أشجار", "شجرات", "كلاهما (أشجار وشجرات)", "مشاجر"], answer: "كلاهما (أشجار وشجرات)" },
+      { q: "ما مفرد كلمة (جزر)؟", options: ["جزيرة", "جزار", "تجزئة", "جزري"], answer: "جزيرة" },
+      { q: "ما مرادف كلمة (الرشاد)؟", options: ["الهداية والاستقامة", "الضلال", "الغواية", "التيه"], answer: "الهداية والاستقامة" },
+      { q: "ما ضد كلمة (البداية)؟", options: ["النهاية", "الاستهلال", "المطلع", "البدء"], answer: "النهاية" },
+      { q: "ما جمع كلمة (حلم)؟", options: ["أحلام", "حلوم", "كلاهما (أحلام وحلوم)", "حالمون"], answer: "كلاهما (أحلام وحلوم)" },
+      { q: "ما مفرد كلمة (أدوية)؟", options: ["دواء", "مداواة", "دوائي", "أدوية"], answer: "دواء" },
+      { q: "ما مرادف كلمة (الشفاء)؟", options: ["العافية والبرء", "المرض", "الداء", "السقم"], answer: "العافية والبرء" },
+      { q: "ما ضد كلمة (الصحة)؟", options: ["المرض", "العافية", "السلامة", "التعافي"], answer: "المرض" },
+      { q: "ما جمع كلمة (فصل)؟", options: ["فصول", "فصلان", "تفاصيل", "فاصل"], answer: "فصول" },
+      { q: "ما مفرد كلمة (أيام)؟", options: ["يوم", "يومي", "مياوم", "أيام"], answer: "يوم" },
+      { q: "ما مرادف كلمة (التفوق)؟", options: ["الامتياز والتقدم", "التأخر", "التراجع", "الرسوب"], answer: "الامتياز والتقدم" },
+      { q: "ما ضد كلمة (السر)؟", options: ["العلانية", "الخفاء", "الكتمان", "الستر"], answer: "العلانية" },
+      { q: "ما جمع كلمة (قصر)؟", options: ["قصور", "قصارات", "مقاصير", "قصرى"], answer: "قصور" },
+      { q: "ما مفرد كلمة (أبراج)؟", options: ["برج", "برجي", "تبرج", "أبراج"], answer: "برج" },
+      { q: "ما مرادف كلمة (النبوغ)؟", options: ["النباهة والذكاء البارز", "البلادة", "الغفلة", "الجمود"], answer: "النباهة والذكاء البارز" },
+      { q: "ما ضد كلمة (السعادة)؟", options: ["الشقاء", "البهجة", "الهناء", "الغبطة"], answer: "الشقاء" },
+      { q: "ما جمع كلمة (حرف)؟", options: ["حروف", "أحرف", "كلاهما (حروف وأحرف)", "حرفيات"], answer: "كلاهما (حروف وأحرف)" },
+      { q: "ما مفرد كلمة (كلمات)؟", options: ["كلمة", "كلام", "تكلم", "متكلم"], answer: "كلمة" },
+      { q: "ما مرادف كلمة (البيان)؟", options: ["الإيضاح والفصاحة", "الإبهام", "التلعثم", "الالتباس"], answer: "الإيضاح والفصاحة" },
+      { q: "ما ضد كلمة (المدح)؟", options: ["الذم", "الثناء", "الإطراء", "التقريظ"], answer: "الذم" },
+      { q: "ما جمع كلمة (نهر)؟", options: ["أنهار", "أنهُر", "كلاهما (أنهار وأنهُر)", "نهريات"], answer: "كلاهما (أنهار وأنهُر)" },
+      { q: "ما مفرد كلمة (جبال)؟", options: ["جبل", "جبلية", "مجبّل", "جبال"], answer: "جبل" },
+      { q: "ما مرادف كلمة (الصمود)؟", options: ["الثبات والمقاومة", "الانهيار", "الفرار", "الانكسار"], answer: "الثبات والمقاومة" },
+      { q: "ما ضد كلمة (الفرح)؟", options: ["الحزن", "السرور", "المرح", "الابتهاج"], answer: "الحزن" },
+      { q: "ما جمع كلمة (دار)؟", options: ["دور", "ديار", "كلاهما (دور وديار)", "دارات"], answer: "كلاهما (دور وديار)" },
+      { q: "ما مفرد كلمة (أغصان)؟", options: ["غصن", "غصنة", "أغصان", "غصون"], answer: "غصن" },
+      { q: "ما مرادف كلمة (الإيثار)؟", options: ["تفضيل الغير على النفس", "الأنانية", "حب الذات", "الاستئثار"], answer: "تفضيل الغير على النفس" },
+      { q: "ما ضد كلمة (العدل)؟", options: ["الظلم", "القسط", "الإنصاف", "الاستقامة"], answer: "الظلم" },
+      { q: "ما جمع كلمة (قلم)؟", options: ["أقلام", "قلامات", "مقالم", "قلمون"], answer: "أقلام" },
+      { q: "ما مفرد كلمة (أفلاك)؟", options: ["فلك", "فلكي", "فلّاك", "أفلاك"], answer: "فلك" },
+      { q: "ما مرادف كلمة (التدبر)؟", options: ["التأمل والتفكر العميق", "الغفلة", "العجلة", "الإعراض"], answer: "التأمل والتفكر العميق" },
+      { q: "ما ضد كلمة (الهدوء)؟", options: ["الصخب", "السكون", "الوقار", "الرزانة"], answer: "الصخب" },
+      { q: "ما جمع كلمة (سحاب)؟", options: ["سُحُب", "سحائب", "كلاهما (سُحُب وسحائب)", "سحابات"], answer: "كلاهما (سُحُب وسحائب)" },
+      { q: "ما مفرد كلمة (أمطار)؟", options: ["مطر", "ممطر", "أمطار", "مطرة"], answer: "مطر" },
+      { q: "ما مرادف كلمة (العفو)؟", options: ["الصفح والتسامح", "الانتقام", "المعاقبة", "الحقد"], answer: "الصفح والتسامح" },
+      { q: "ما ضد كلمة (الوفاء)؟", options: ["الغدر", "الإخلاص", "البر", "الصدق"], answer: "الغدر" },
+      { q: "ما جمع كلمة (بستان)؟", options: ["بساتين", "بستانات", "بستنة", "مباستين"], answer: "بساتين" },
+      { q: "ما مفرد كلمة (أزمنة)؟", options: ["زمن", "زمان", "كلاهما (زمن وزمان)", "زمني"], answer: "كلاهما (زمن وزمان)" },
+      { q: "ما مرادف كلمة (النقاء)؟", options: ["الصفاء والطهارة", "الكدر", "الشائبة", "التلوث"], answer: "الصفاء والطهارة" },
+      { q: "ما ضد كلمة (الخير)؟", options: ["الشر", "البر", "النفع", "الفضل"], answer: "الشر" },
+      { q: "ما جمع كلمة (صوت)؟", options: ["أصوات", "صوتيات", "مُصوّت", "صوات"], answer: "أصوات" },
+      { q: "ما مفرد كلمة (ألحان)؟", options: ["لحن", "تلحين", "ملحّن", "ألحان"], answer: "لحن" }
+    ];
+
+    let selectedQuestions = [];
+    let currentQuestionIndex = 0;
+    let correctAnswersCount = 0;
+    let earnedSessionPoints = 0;
+    let isQuestionLocked = false;
+    let isPausedByModal = false;
+
+    let remainingSeconds = QUESTION_DURATION;
+    let tickInterval = null;
+    let advanceTimeout = null;
+    let audioCtx = null;
+
+    const topPointsBadge = document.getElementById("topPointsBadge");
+    const quizActiveArea = document.getElementById("quizActiveArea");
+    const questionCounter = document.getElementById("questionCounter");
+    const progressFill = document.getElementById("progressFill");
+    const countdownNumber = document.getElementById("countdownNumber");
+    const questionText = document.getElementById("questionText");
+    const optionsStack = document.getElementById("optionsStack");
+
+    const summaryCard = document.getElementById("summaryCard");
+    const correctCountDisplay = document.getElementById("correctCountDisplay");
+    const earnedPointsDisplay = document.getElementById("earnedPointsDisplay");
+    const saveStatusText = document.getElementById("saveStatusText");
+    const returnHomeBtn = document.getElementById("returnHomeBtn");
+
+    const exitModal = document.getElementById("exitModal");
+    const closeQuizBtn = document.getElementById("closeQuizBtn");
+    const confirmExitYes = document.getElementById("confirmExitYes");
+    const confirmExitNo = document.getElementById("confirmExitNo");
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function syncPointsNow() {
+      try {
+        localStorage.setItem(pointsStorageKey, String(currentTotalPoints));
+      } catch (e) {}
+    }
+
+    function updateHeaderPoints() {
+      topPointsBadge.textContent = `${currentTotalPoints} نقطة`;
+      syncPointsNow();
+    }
+
+    function playCorrectSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } catch (e) {}
+    }
+
+    function stopTimers() {
+      if (tickInterval) {
+        clearInterval(tickInterval);
+        tickInterval = null;
+      }
+      if (advanceTimeout) {
+        clearTimeout(advanceTimeout);
+        advanceTimeout = null;
+      }
+    }
+
+    function startQuestionTimer() {
+      stopTimers();
+      remainingSeconds = QUESTION_DURATION;
+      countdownNumber.textContent = remainingSeconds;
+      progressFill.style.width = "100%";
+
+      const startTime = Date.now();
+      const durationMs = QUESTION_DURATION * 1000;
+
+      tickInterval = setInterval(() => {
+        if (isPausedByModal || isQuestionLocked) return;
+
+        const elapsedMs = Date.now() - startTime;
+        const clampedElapsed = Math.min(elapsedMs, durationMs);
+        const widthPercent = Math.max(0, 100 - (clampedElapsed / durationMs) * 100);
+        progressFill.style.width = `${widthPercent}%`;
+
+        const secsLeft = Math.max(0, Math.ceil((durationMs - clampedElapsed) / 1000));
+        countdownNumber.textContent = secsLeft;
+
+        if (clampedElapsed >= durationMs) {
+          stopTimers();
+          handleTimeOutOrWrong(null);
+        }
+      }, 80);
+    }
+
+    function renderCurrentQuestion() {
+      isQuestionLocked = false;
+      const item = selectedQuestions[currentQuestionIndex];
+      questionCounter.textContent = `السؤال ${currentQuestionIndex + 1} من ${TOTAL_QUESTIONS}`;
+      questionText.textContent = item.q;
+      optionsStack.innerHTML = "";
+
+      const shuffledOptions = shuffleArray(item.options);
+      shuffledOptions.forEach((optText) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = optText;
+        btn.dataset.value = optText;
+        btn.addEventListener("click", () => handleOptionClick(btn));
+        optionsStack.appendChild(btn);
+      });
+
+      startQuestionTimer();
+    }
+
+    function handleOptionClick(clickedBtn) {
+      if (isQuestionLocked || isPausedByModal) return;
+      isQuestionLocked = true;
+      stopTimers();
+
+      const currentQ = selectedQuestions[currentQuestionIndex];
+      const allBtns = optionsStack.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => (b.disabled = true));
+
+      if (clickedBtn.dataset.value === currentQ.answer) {
+        clickedBtn.classList.add("correct-answer");
+        correctAnswersCount++;
+        earnedSessionPoints += POINTS_PER_CORRECT;
+        currentTotalPoints += POINTS_PER_CORRECT;
+        updateHeaderPoints();
+        playCorrectSound();
+      } else {
+        handleTimeOutOrWrong(clickedBtn);
+        return;
+      }
+
+      advanceTimeout = setTimeout(() => {
+        moveToNextStep();
+      }, 1100);
+    }
+
+    function handleTimeOutOrWrong(wrongBtn) {
+      isQuestionLocked = true;
+      stopTimers();
+      progressFill.style.width = "0%";
+      countdownNumber.textContent = "0";
+
+      const currentQ = selectedQuestions[currentQuestionIndex];
+      const allBtns = optionsStack.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.value === currentQ.answer) {
+          b.classList.add("correct-answer");
+        }
+      });
+
+      if (wrongBtn) {
+        wrongBtn.classList.add("wrong-answer");
+      }
+
+      advanceTimeout = setTimeout(() => {
+        moveToNextStep();
+      }, 1300);
+    }
+
+    function moveToNextStep() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < TOTAL_QUESTIONS) {
+        renderCurrentQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function persistPointsToStorage() {
+      saveStatusText.classList.remove("saved", "error");
+      saveStatusText.onclick = null;
+      saveStatusText.textContent = "جاري حفظ النقاط...";
+      returnHomeBtn.disabled = true;
+
+      setTimeout(() => {
+        try {
+          syncPointsNow();
+          saveStatusText.textContent = "تم حفظ النقاط بنجاح في حسابك.";
+          saveStatusText.classList.add("saved");
+          returnHomeBtn.disabled = false;
+        } catch (err) {
+          saveStatusText.textContent = "تعذر حفظ النقاط. اضغط هنا لإعادة المحاولة.";
+          saveStatusText.classList.add("error");
+          saveStatusText.onclick = persistPointsToStorage;
+          returnHomeBtn.disabled = true;
+        }
+      }, 350);
+    }
+
+    function finishQuiz() {
+      stopTimers();
+      quizActiveArea.style.display = "none";
+      summaryCard.classList.add("active");
+
+      correctCountDisplay.textContent = `${correctAnswersCount} / ${TOTAL_QUESTIONS}`;
+      earnedPointsDisplay.textContent = `+${earnedSessionPoints}`;
+
+      persistPointsToStorage();
+    }
+
+    function openExitModal() {
+      if (summaryCard.classList.contains("active")) {
+        syncPointsNow();
+        window.location.href = "home.html";
+        return;
+      }
+      isPausedByModal = true;
+      stopTimers();
+      exitModal.classList.add("open");
+    }
+
+    function closeExitModal() {
+      exitModal.classList.remove("open");
+      isPausedByModal = false;
+      if (!isQuestionLocked && !summaryCard.classList.contains("active")) {
+        renderCurrentQuestion();
+      }
+    }
+
+    closeQuizBtn.addEventListener("click", openExitModal);
+    confirmExitNo.addEventListener("click", closeExitModal);
+    confirmExitYes.addEventListener("click", () => {
+      syncPointsNow();
+      stopTimers();
+      window.location.href = "home.html";
+    });
+
+    returnHomeBtn.addEventListener("click", () => {
+      if (!returnHomeBtn.disabled) {
+        syncPointsNow();
+        window.location.href = "home.html";
+      }
+    });
+
+    function initQuiz() {
+      updateHeaderPoints();
+      selectedQuestions = shuffleArray(languageQuestionBank).slice(0, TOTAL_QUESTIONS);
+      renderCurrentQuestion();
+    }
+
+    initQuiz();
+  </script>
+</body>
+</html>

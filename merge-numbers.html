@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MERGE NUMBERS - PlayNova</title>
+  <style>
+    :root {
+      --bg-deep: #070B19;
+      --card-navy: #11182E;
+      --tile-navy: #16203C;
+      --tile-border: rgba(148, 163, 184, 0.24);
+      --selected-purple: #6D28D9;
+      --selected-border: #FFFFFF;
+      --text-white: #FFFFFF;
+      --text-muted: #94A3B8;
+      --red-yes: #DC2626;
+      --purple-no: #6D28D9;
+      --purple-no-soft: rgba(109, 40, 217, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      color: var(--text-white);
+      padding: 16px 14px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+    }
+
+    .close-x-btn {
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      color: var(--text-white);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .close-x-btn:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .close-x-btn:active {
+      transform: scale(0.95);
+    }
+
+    .top-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-white);
+      letter-spacing: 0.8px;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .right-spacer {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* بطاقة السكور */
+    .score-card {
+      background-color: var(--card-navy);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 14px 18px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .score-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      direction: ltr;
+    }
+
+    #scoreValue {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--text-white);
+      line-height: 1.15;
+    }
+
+    /* التعليمات */
+    .instruction-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* شبكة اللعب 5x5 */
+    .grid-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      background-color: rgba(17, 24, 46, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+      direction: ltr;
+    }
+
+    .grid-cell {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      background-color: var(--tile-navy);
+      color: var(--text-white);
+      border: 1.5px solid var(--tile-border);
+      border-radius: 14px;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .grid-cell:hover {
+      border-color: rgba(255, 255, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .grid-cell.selected {
+      background-color: var(--selected-purple);
+      border: 3px solid var(--selected-border);
+      transform: scale(1.03);
+      box-shadow: 0 0 16px rgba(109, 40, 217, 0.55);
+    }
+
+    .grid-cell.merged-pop {
+      transform: scale(1.09);
+    }
+
+    /* نافذة تأكيد الخروج */
+    .exit-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 7, 17, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .exit-backdrop.open {
+      display: flex;
+    }
+
+    .exit-dialog {
+      width: 100%;
+      max-width: 340px;
+      background-color: var(--card-navy);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    .exit-dialog-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text-white);
+      margin-bottom: 8px;
+    }
+
+    .exit-dialog-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .exit-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-yes {
+      flex: 1;
+      background-color: var(--red-yes);
+      color: var(--text-white);
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-no {
+      flex: 1;
+      background-color: var(--purple-no-soft);
+      color: #DDD6FE;
+      border: 1.5px solid var(--purple-no);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <button id="closeBtn" class="close-x-btn" type="button" aria-label="إغلاق">✕</button>
+      <div class="top-title">MERGE NUMBERS</div>
+      <div class="right-spacer" aria-hidden="true"></div>
+    </header>
+
+    <!-- بطاقة السكور -->
+    <section class="score-card">
+      <div class="score-label">YOUR SCORE</div>
+      <div id="scoreValue">0</div>
+    </section>
+
+    <!-- التعليمات -->
+    <p class="instruction-text">اختار جوج أرقام متجاورين ومتساويين باش تدمجهم</p>
+
+    <!-- شبكة اللعب 5×5 -->
+    <main id="gridBoard" class="grid-board" aria-label="شبكة الأرقام 5 في 5"></main>
+  </div>
+
+  <!-- نافذة تأكيد الخروج -->
+  <div id="exitModal" class="exit-backdrop" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+    <div class="exit-dialog">
+      <h2 id="exitTitle" class="exit-dialog-title">تأكيد الخروج</h2>
+      <p class="exit-dialog-desc">واش متأكد بغيتي تخرج من اللعبة وحفظ السكور ديالك؟</p>
+      <div class="exit-actions">
+        <button id="confirmYesBtn" class="btn-yes" type="button">نعم</button>
+        <button id="confirmNoBtn" class="btn-no" type="button">لا</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GRID_SIZE = 5;
+    const POINTS_PER_MERGE = 5;
+
+    const savedUser = JSON.parse(localStorage.getItem("appUser") || "null");
+    const pointsStorageKey = savedUser && savedUser.uid
+      ? `appPoints_${savedUser.uid}`
+      : "appPoints_guest";
+
+    let board = [];
+    let selectedIndex = null;
+    let score = 0;
+    let audioCtx = null;
+
+    const gridBoard = document.getElementById("gridBoard");
+    const scoreValue = document.getElementById("scoreValue");
+    const closeBtn = document.getElementById("closeBtn");
+    const exitModal = document.getElementById("exitModal");
+    const confirmYesBtn = document.getElementById("confirmYesBtn");
+    const confirmNoBtn = document.getElementById("confirmNoBtn");
+
+    function randomDigit1To9() {
+      return Math.floor(Math.random() * 9) + 1;
+    }
+
+    function playMergeSound(mergedValue) {
+      try {
+        const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (mergedValue >= 32) {
+          // صوت دمج مميز عند الوصول لـ 32 أو أكثر
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.22); // C6
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.29);
+        } else {
+          // صوت دمج عادي
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+      } catch (e) {}
+    }
+
+    function areNeighbors(idxA, idxB) {
+      if (idxA === idxB) return false;
+      const rA = Math.floor(idxA / GRID_SIZE);
+      const cA = idxA % GRID_SIZE;
+      const rB = Math.floor(idxB / GRID_SIZE);
+      const cB = idxB % GRID_SIZE;
+      return Math.abs(rA - rB) + Math.abs(cA - cB) === 1;
+    }
+
+    function hasAnyValidMerge(gridArr) {
+      for (let i = 0; i < gridArr.length; i++) {
+        const r = Math.floor(i / GRID_SIZE);
+        const c = i % GRID_SIZE;
+        // فحص الجار لليمين
+        if (c + 1 < GRID_SIZE && gridArr[i] === gridArr[i + 1]) return true;
+        // فحص الجار للأسفل
+        if (r + 1 < GRID_SIZE && gridArr[i] === gridArr[i + GRID_SIZE]) return true;
+      }
+      return false;
+    }
+
+    function ensureMoveExists() {
+      if (hasAnyValidMerge(board)) return;
+      // ضمان وجود خانة مجاورة بنفس الرقم على الأقل
+      const baseIdx = Math.floor(Math.random() * (GRID_SIZE * GRID_SIZE));
+      const r = Math.floor(baseIdx / GRID_SIZE);
+      const c = baseIdx % GRID_SIZE;
+
+      const neighbors = [];
+      if (r > 0) neighbors.push((r - 1) * GRID_SIZE + c);
+      if (r + 1 < GRID_SIZE) neighbors.push((r + 1) * GRID_SIZE + c);
+      if (c > 0) neighbors.push(r * GRID_SIZE + (c - 1));
+      if (c + 1 < GRID_SIZE) neighbors.push(r * GRID_SIZE + (c + 1));
+
+      const targetNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
+      board[targetNeighbor] = board[baseIdx];
+    }
+
+    function renderBoard(poppedIndex = null) {
+      gridBoard.innerHTML = "";
+      for (let i = 0; i < board.length; i++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "grid-cell";
+        cell.textContent = String(board[i]);
+
+        if (i === selectedIndex) {
+          cell.classList.add("selected");
+        }
+        if (i === poppedIndex) {
+          cell.classList.add("merged-pop");
+        }
+
+        cell.addEventListener("click", () => handleCellClick(i));
+        gridBoard.appendChild(cell);
+      }
+    }
+
+    function handleCellClick(clickedIdx) {
+      if (selectedIndex === null) {
+        selectedIndex = clickedIdx;
+        renderBoard();
+        return;
+      }
+
+      if (selectedIndex === clickedIdx) {
+        selectedIndex = null;
+        renderBoard();
+        return;
+      }
+
+      const firstIdx = selectedIndex;
+      if (areNeighbors(firstIdx, clickedIdx) && board[firstIdx] === board[clickedIdx]) {
+        const mergedVal = board[firstIdx] * 2;
+        board[firstIdx] = mergedVal;
+        board[clickedIdx] = randomDigit1To9();
+
+        score += POINTS_PER_MERGE;
+        scoreValue.textContent = String(score);
+        selectedIndex = null;
+
+        ensureMoveExists();
+        playMergeSound(mergedVal);
+        renderBoard(firstIdx);
+      } else {
+        // تحديد الخانة الجديدة بدلاً من السابقة
+        selectedIndex = clickedIdx;
+        renderBoard();
+      }
+    }
+
+    async function saveScoreAndExit() {
+      try {
+        const prevPoints = Number(localStorage.getItem(pointsStorageKey) || "0") || 0;
+        const updatedPoints = prevPoints + score;
+        localStorage.setItem(pointsStorageKey, String(updatedPoints));
+
+        // حفظ في قاعدة البيانات إذا كانت دالة حفظ متاحة على window أو opener
+        const dbSaver = window.savePointsToDatabase ||
+          (window.opener && window.opener.savePointsToDatabase) ||
+          null;
+
+        if (typeof dbSaver === "function") {
+          await dbSaver({
+            uid: savedUser && savedUser.uid ? savedUser.uid : "guest",
+            game: "merge-numbers",
+            addedPoints: score,
+            totalPoints: updatedPoints
+          });
+        }
+      } catch (e) {}
+
+      window.location.href = "home.html";
+    }
+
+    function initGame() {
+      score = 0;
+      scoreValue.textContent = "0";
+      selectedIndex = null;
+      board = Array.from({ length: GRID_SIZE * GRID_SIZE }, () => randomDigit1To9());
+      ensureMoveExists();
+      renderBoard();
+    }
+
+    closeBtn.addEventListener("click", () => {
+      exitModal.classList.add("open");
+    });
+
+    confirmNoBtn.addEventListener("click", () => {
+      exitModal.classList.remove("open");
+    });
+
+    confirmYesBtn.addEventListener("click", () => {
+      confirmYesBtn.disabled = true;
+      saveScoreAndExit();
+    });
+
+    initGame();
+  </script>
+</body>
+</html>

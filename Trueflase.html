@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صح أو خطأ - PlayNova</title>
+  <style>
+    :root {
+      --bg-page: #F5F3FF;
+      --card-white: #FFFFFF;
+      --navy-dark: #0F172A;
+      --purple-primary: #6D28D9;
+      --purple-hover: #5B21B6;
+      --purple-soft: #EDE9FE;
+      --purple-border: #DDD6FE;
+      --text-muted: #475569;
+      --green-correct: #16A34A;
+      --green-soft: #DCFCE7;
+      --red-wrong: #DC2626;
+      --red-soft: #FEE2E2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%);
+      color: var(--navy-dark);
+      min-height: 100vh;
+      padding: 16px 14px 36px;
+    }
+
+    .quiz-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* شريط العنوان والنقاط */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 6px 2px;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--purple-border);
+      background-color: var(--card-white);
+      color: var(--navy-dark);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.08);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background-color: var(--purple-soft);
+      transform: scale(1.04);
+    }
+
+    .header-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      text-align: center;
+      flex: 1;
+    }
+
+    .points-badge {
+      background-color: var(--purple-soft);
+      color: var(--purple-primary);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.08);
+    }
+
+    /* منطقة العداد والوقت */
+    .status-panel {
+      background-color: var(--card-white);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.06);
+    }
+
+    .question-counter {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--purple-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #7C3AED 0%, #6D28D9 100%);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .countdown-number {
+      text-align: center;
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--purple-primary);
+      line-height: 1.1;
+    }
+
+    /* كارت العبارة وجوج أزرار صحيح أو خطأ */
+    .question-card {
+      background-color: var(--card-white);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 24px;
+      padding: 22px 16px;
+      box-shadow: 0 10px 24px rgba(109, 40, 217, 0.07);
+    }
+
+    .question-text {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy-dark);
+      text-align: center;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .tf-options-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tf-btn {
+      width: 100%;
+      background-color: var(--card-white);
+      color: var(--navy-dark);
+      border: 2px solid var(--purple-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tf-btn:hover:not(:disabled) {
+      border-color: var(--purple-primary);
+      background-color: #FAF8FF;
+      transform: translateY(-1px);
+    }
+
+    .tf-btn:disabled {
+      cursor: default;
+    }
+
+    .tf-btn.correct-answer {
+      background-color: var(--green-soft);
+      border-color: var(--green-correct);
+      color: #14532D;
+    }
+
+    .tf-btn.wrong-answer {
+      background-color: var(--red-soft);
+      border-color: var(--red-wrong);
+      color: #7F1D1D;
+    }
+
+    /* شاشة النهاية */
+    .summary-card {
+      display: none;
+      background-color: var(--card-white);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 24px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(109, 40, 217, 0.1);
+    }
+
+    .summary-card.active {
+      display: block;
+    }
+
+    .summary-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--purple-border);
+      border-radius: 18px;
+      padding: 14px 10px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--purple-primary);
+    }
+
+    .save-status-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .save-status-text.saved {
+      color: #15803D;
+      background-color: var(--green-soft);
+      border-color: #86EFAC;
+    }
+
+    .save-status-text.error {
+      color: var(--red-wrong);
+      background-color: var(--red-soft);
+      border-color: #FCA5A5;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .home-btn {
+      width: 100%;
+      background-color: var(--purple-primary);
+      color: var(--card-white);
+      border: none;
+      border-radius: 18px;
+      padding: 15px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(109, 40, 217, 0.28);
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .home-btn:hover:not(:disabled) {
+      background-color: var(--purple-hover);
+    }
+
+    .home-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* نافذة تأكيد الخروج */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 350px;
+      background-color: var(--card-white);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      border: 1.5px solid var(--purple-border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--navy-dark);
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-yes-btn {
+      flex: 1;
+      background-color: var(--red-wrong);
+      color: var(--card-white);
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-no-btn {
+      flex: 1;
+      background-color: var(--purple-soft);
+      color: var(--purple-primary);
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-wrapper">
+    <!-- شريط العنوان والنقاط -->
+    <header class="top-header">
+      <button id="closeQuizBtn" class="close-btn" type="button" aria-label="إغلاق">×</button>
+      <h1 class="header-title">صح أو خطأ</h1>
+      <div id="topPointsBadge" class="points-badge">0 نقطة</div>
+    </header>
+
+    <!-- منطقة الاختبار -->
+    <main id="quizActiveArea">
+      <section class="status-panel">
+        <div id="questionCounter" class="question-counter">السؤال 1 من 15</div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div id="countdownNumber" class="countdown-number">10</div>
+      </section>
+
+      <section class="question-card">
+        <div id="questionText" class="question-text">...</div>
+        <div class="tf-options-row">
+          <button id="trueBtn" class="tf-btn" type="button" data-value="صحيح">صحيح</button>
+          <button id="falseBtn" class="tf-btn" type="button" data-value="خطأ">خطأ</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- شاشة النهاية -->
+    <section id="summaryCard" class="summary-card">
+      <h2 class="summary-title">انتهى اختبار صح أو خطأ!</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">الأجوبة الصحيحة</div>
+          <div id="correctCountDisplay" class="stat-value">0 / 15</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">النقاط المكتسبة</div>
+          <div id="earnedPointsDisplay" class="stat-value">+0</div>
+        </div>
+      </div>
+
+      <div id="saveStatusText" class="save-status-text">جاري حفظ النقاط...</div>
+
+      <button id="returnHomeBtn" class="home-btn" type="button" disabled>
+        العودة إلى الصفحة الرئيسية
+      </button>
+    </section>
+  </div>
+
+  <!-- نافذة تأكيد الخروج -->
+  <div id="exitModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-card">
+      <div id="exitModalTitle" class="modal-title">تأكيد الخروج</div>
+      <p class="modal-sub">هل تريد الخروج من اختبار صح أو خطأ؟</p>
+      <div class="modal-btns">
+        <button id="confirmExitYes" class="modal-yes-btn" type="button">نعم</button>
+        <button id="confirmExitNo" class="modal-no-btn" type="button">لا</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTION_DURATION = 10; // 10 ثواني لكل سؤال
+    const POINTS_PER_CORRECT = 3; // 3 نقاط لكل جواب صحيح
+    const TOTAL_QUESTIONS = 15; // 15 سؤال عشوائي من بنك الـ 150 سؤال
+
+    const savedUser = JSON.parse(localStorage.getItem("appUser") || "null");
+    const pointsStorageKey = savedUser && savedUser.uid
+      ? `appPoints_${savedUser.uid}`
+      : "appPoints_guest";
+
+    let currentTotalPoints = localStorage.getItem(pointsStorageKey) !== null
+      ? Number(localStorage.getItem(pointsStorageKey)) || 0
+      : 0;
+
+    // بنك 150 سؤال صح أو خطأ متنوع
+    const trueFalseBank = [
+      { q: "الرباط هي عاصمة المملكة المغربية.", answer: "صحيح" },
+      { q: "الشمس كوكب وليست نجماً.", answer: "خطأ" },
+      { q: "الماء يغلي عند درجة 100 مئوية تحت الضغط الجوي المعتاد.", answer: "صحيح" },
+      { q: "الحوت الأزرق يُعد من الأسماك.", answer: "خطأ" },
+      { q: "عدد كواكب المجموعة الشمسية هو 8 كواكب.", answer: "صحيح" },
+      { q: "الضوء يسير في الفراغ أسرع من الصوت في الهواء.", answer: "صحيح" },
+      { q: "القارة الأكبر مساحة في العالم هي أفريقيا.", answer: "خطأ" },
+      { q: "القلب هو العضو المسؤول عن ضخ الدم في جسم الإنسان.", answer: "صحيح" },
+      { q: "الماس أصلب من الجرافيت رغم أنهما يتكونان من الكربون.", answer: "صحيح" },
+      { q: "السنة الكبيسة تحتوي على 365 يوماً فقط.", answer: "خطأ" },
+      { q: "عطارد هو أقرب كوكب إلى الشمس.", answer: "صحيح" },
+      { q: "الزهرة هو الكوكب الأشد حرارة في المجموعة الشمسية.", answer: "صحيح" },
+      { q: "البطريق طائر يستطيع الطيران لمسافات طويلة.", answer: "خطأ" },
+      { q: "مجموع زوايا المثلث الداخلي يساوي 180 درجة.", answer: "صحيح" },
+      { q: "نهر النيل يقع في قارة آسيا.", answer: "خطأ" },
+      { q: "الدرهم المغربي هو العملة الرسمية في المغرب.", answer: "صحيح" },
+      { q: "الأخطبوط يمتلك ثلاثة قلوب.", answer: "صحيح" },
+      { q: "الزئبق معدن سائل في درجة حرارة الغرفة.", answer: "صحيح" },
+      { q: "الأرض مسطحة وليست كروية.", answer: "خطأ" },
+      { q: "النيتروجين يشكل النسبة الأكبر من الغلاف الجوي للأرض.", answer: "صحيح" },
+      { q: "المحيط الهادئ هو أكبر محيطات العالم.", answer: "صحيح" },
+      { q: "عدد أيام شهر فبراير في السنة العادية هو 29 يوماً.", answer: "خطأ" },
+      { q: "العنكبوت له 8 أرجل.", answer: "صحيح" },
+      { q: "الحشرات لها 6 أرجل بشكل أساسي.", answer: "صحيح" },
+      { q: "البرازيل تقع في قارة أوروبا.", answer: "خطأ" },
+      { q: "البرية الأسرع جرياً في العالم هي الفهد (الشيتا).", answer: "صحيح" },
+      { q: "الذرة أصغر من البروتون.", answer: "خطأ" },
+      { q: "الين هو عملة اليابان.", answer: "صحيح" },
+      { q: "أستراليا تُعد قارة ودولة في الوقت نفسه.", answer: "صحيح" },
+      { q: "عدد سور القرآن الكريم هو 114 سورة.", answer: "صحيح" },
+      { q: "الدقيقة الواحدة تساوي 100 ثانية.", answer: "خطأ" },
+      { q: "الجلد هو أكبر عضو في جسم الإنسان.", answer: "صحيح" },
+      { q: "النحاس موصل جيد للكهرباء والحرارة.", answer: "صحيح" },
+      { q: "الزرافة أقصر حيوان ثديي على اليابسة.", answer: "خطأ" },
+      { q: "برج إيفل يقع في مدينة باريس.", answer: "صحيح" },
+      { q: "القمر له ضوء ذاتي ولا يعكس ضوء الشمس.", answer: "خطأ" },
+      { q: "الدم المؤكسج يكون لونه أحمر قانياً.", answer: "صحيح" },
+      { q: "العدد 2 هو أصغر عدد أولي.", answer: "صحيح" },
+      { q: "العدد 1 يُعد عدداً أولياً.", answer: "خطأ" },
+      { q: "المربع له 4 أضلاع متساوية في الطول.", answer: "صحيح" },
+      { q: "الزاوية القائمة قياسها 90 درجة.", answer: "صحيح" },
+      { q: "خندق ماريانا هو أعمق نقطة في محيطات الأرض.", answer: "صحيح" },
+      { q: "الجزائر أكبر دولة عربية من حيث المساحة.", answer: "صحيح" },
+      { q: "الخشب موصل ممتاز للتيار الكهربائي.", answer: "خطأ" },
+      { q: "نبتون أبعد كوكب عن الشمس في المجموعة الشمسية.", answer: "صحيح" },
+      { q: "اللغة الرسمية في البرازيل هي الإسبانية.", answer: "خطأ" },
+      { q: "اللغة الرسمية في البرازيل هي البرتغالية.", answer: "صحيح" },
+      { q: "الخفاش حيوان ثديي قادر على الطيران.", answer: "صحيح" },
+      { q: "التمساح من الزواحف وليس من البرمائيات.", answer: "صحيح" },
+      { q: "الذهب رمزه الكيميائي Ag.", answer: "خطأ" },
+      { q: "الفضة رمزها الكيميائي Ag.", answer: "صحيح" },
+      { q: "الحديد رمزه الكيميائي Fe.", answer: "صحيح" },
+      { q: "الماء يتكون من ذرتي هيدروجين وذرة أكسجين واحدة.", answer: "صحيح" },
+      { q: "الأكسجين ضروري للتنفس الخلوي في الكائنات الهوائية.", answer: "صحيح" },
+      { q: "مضيق جبل طارق يفصل بين المغرب وإسبانيا.", answer: "صحيح" },
+      { q: "الصحراء الكبرى تقع في قارة أوروبا.", answer: "خطأ" },
+      { q: "الصحراء الكبرى هي أكبر صحراء حارة في العالم.", answer: "صحيح" },
+      { q: "الساعة الواحدة تساوي 60 دقيقة.", answer: "صحيح" },
+      { q: "الثلاث ساعات تساوي 180 دقيقة.", answer: "صحيح" },
+      { q: "المثلث متساوي الأضلاع جميع زواياه تساوي 60 درجة.", answer: "صحيح" },
+      { q: "الجمل يُلقب بسفينة الصحراء.", answer: "صحيح" },
+      { q: "الحرباء تستطيع تحريك كل عين في اتجاه مختلف.", answer: "صحيح" },
+      { q: "النعامة تستطيع الطيران بسرعة فائقة.", answer: "خطأ" },
+      { q: "الطائر الطنان هو أصغر طائر في العالم.", answer: "صحيح" },
+      { q: "جرينلاند هي أكبر جزيرة في العالم.", answer: "صحيح" },
+      { q: "مدريد هي عاصمة إسبانيا.", answer: "صحيح" },
+      { q: "روما هي عاصمة إيطاليا.", answer: "صحيح" },
+      { q: "برلين هي عاصمة فرنسا.", answer: "خطأ" },
+      { q: "لندن هي عاصمة المملكة المتحدة.", answer: "صحيح" },
+      { q: "طوكيو هي عاصمة اليابان.", answer: "صحيح" },
+      { q: "الكسوف يحدث عندما تقع الأرض بين الشمس والقمر.", answer: "خطأ" },
+      { q: "الخسوف يحدث عندما تقع الأرض بين الشمس والقمر.", answer: "صحيح" },
+      { q: "المجرة التي تضم نظامنا الشمسي هي درب التبانة.", answer: "صحيح" },
+      { q: "الزهرة كوكب غازي عملاق مثل المشتري.", answer: "خطأ" },
+      { q: "المشتري أكبر كوكب في المجموعة الشمسية.", answer: "صحيح" },
+      { q: "زحل معروف بحلقاته الجليدية والصخرية الواضحة.", answer: "صحيح" },
+      { q: "الجذر التربيعي للعدد 64 هو 8.", answer: "صحيح" },
+      { q: "الجذر التربيعي للعدد 100 هو 20.", answer: "خطأ" },
+      { q: "50% من العدد 200 يساوي 100.", answer: "صحيح" },
+      { q: "25% من العدد 200 يساوي 50.", answer: "صحيح" },
+      { q: "الأسبوع يتكون من 7 أيام.", answer: "صحيح" },
+      { q: "السنة الميلادية العادية تتكون من 12 شهراً.", answer: "صحيح" },
+      { q: "السنة الهجرية تتكون من 12 شهراً.", answer: "صحيح" },
+      { q: "الدلفين سمكة وليس من الثدييات.", answer: "خطأ" },
+      { q: "الدلفين من الثدييات البحرية.", answer: "صحيح" },
+      { q: "الفيل الأفريقي أكبر حيوان بري على وجه الأرض.", answer: "صحيح" },
+      { q: "الكسلان من أسرع الحيوانات الثديية حركة.", answer: "خطأ" },
+      { q: "الكسلان يُعرف ببطئه الشديد.", answer: "صحيح" },
+      { q: "الصقر الشاهين يُعد من أسرع الطيور في الغوص الانقضاضي.", answer: "صحيح" },
+      { q: "العلم المغربي يتكون من اللونين الأحمر والأخضر.", answer: "صحيح" },
+      { q: "وسط العلم المغربي توجد نجمة خماسية صفراء.", answer: "خطأ" },
+      { q: "وسط العلم المغربي توجد نجمة خماسية خضراء.", answer: "صحيح" },
+      { q: "جبل طوبقال هو أعلى قمة في شمال أفريقيا.", answer: "صحيح" },
+      { q: "جبل إيفرست يقع في قارة أفريقيا.", answer: "خطأ" },
+      { q: "جبل إيفرست هو أعلى قمة جبلية فوق مستوى سطح البحر.", answer: "صحيح" },
+      { q: "الماء يتجمد عند 0 درجة مئوية في الظروف العادية.", answer: "صحيح" },
+      { q: "الصوت ينتقل في الفراغ أسرع من الضوء.", answer: "خطأ" },
+      { q: "الإنسان البالغ يمتلك عادةً 206 عظمات.", answer: "صحيح" },
+      { q: "الشطرنج يُلعب على رقعة تحتوي على 64 مربعاً.", answer: "صحيح" },
+      { q: "فريق كرة القدم الأساسي يتكون من 11 لاعباً داخل الملعب.", answer: "صحيح" },
+      { q: "المليون يحتوي على 6 أصفار.", answer: "صحيح" },
+      { q: "المليار يحتوي على 6 أصفار فقط.", answer: "خطأ" },
+      { q: "المليار يحتوي على 9 أصفار.", answer: "صحيح" },
+      { q: "الترمومتر يُستخدم لقياس درجة الحرارة.", answer: "صحيح" },
+      { q: "البوصلة تُستخدم لتحديد الاتجاهات الجغرافية.", answer: "صحيح" },
+      { q: "الزجاج مادة بلورية صلبة تماماً مثل الماس.", answer: "خطأ" },
+      { q: "فيتامين D يتكون في الجلد عند التعرض لأشعة الشمس.", answer: "صحيح" },
+      { q: "الكبد هو العضو المسؤول عن ضخ الدم إلى الجسم.", answer: "خطأ" },
+      { q: "الرئتان مسؤولتان عن تبادل الغازات في الجهاز التنفسي.", answer: "صحيح" },
+      { q: "الكليتان تقومان بتنقية الدم من الفضلات.", answer: "صحيح" },
+      { q: "مضيق هرمز يربط الخليج العربي بخليج عمان.", answer: "صحيح" },
+      { q: "باب المندب يربط البحر الأحمر بخليج عدن.", answer: "صحيح" },
+      { q: "اليورو عملة موحدة لعدد من دول الاتحاد الأوروبي.", answer: "صحيح" },
+      { q: "الدولار الأمريكي عملة رسمية في المملكة المتحدة.", answer: "خطأ" },
+      { q: "أوتاوا هي عاصمة كندا.", answer: "صحيح" },
+      { q: "كانبيرا هي عاصمة أستراليا.", answer: "صحيح" },
+      { q: "سيدني هي عاصمة أستراليا.", answer: "خطأ" },
+      { q: "نيودلهي هي عاصمة الهند.", answer: "صحيح" },
+      { q: "بكين هي عاصمة الصين.", answer: "صحيح" },
+      { q: "سيول هي عاصمة كوريا الجنوبية.", answer: "صحيح" },
+      { q: "البلاتين معدن أثمن وأقل وفرة من الحديد.", answer: "صحيح" },
+      { q: "الهيليوم غاز خامل أخف من الهواء ويُستخدم في البالونات.", answer: "صحيح" },
+      { q: "الهيدروجين هو العنصر الأكثر وفرة في الكون.", answer: "صحيح" },
+      { q: "الزهرة تدور حول نفسها في الاتجاه المعاكس لمعظم الكواكب.", answer: "صحيح" },
+      { q: "المريخ يُعرف بالكوكب الأحمر بسبب أكسيد الحديد على سطحه.", answer: "صحيح" },
+      { q: "بلوتو يُصنف حالياً ككوكب قزم وليس كوكباً رئيسياً.", answer: "صحيح" },
+      { q: "عدد ألوان قوس المطر التقليدية هو 7 ألوان.", answer: "صحيح" },
+      { q: "مزج اللون الأحمر مع الأصفر ينتج اللون الأخضر.", answer: "خطأ" },
+      { q: "مزج اللون الأزرق مع الأصفر ينتج اللون الأخضر.", answer: "صحيح" },
+      { q: "مزج اللون الأحمر مع الأزرق ينتج اللون البنفسجي.", answer: "صحيح" },
+      { q: "النباتات الخضراء تستخدم الكلوروفيل في عملية البناء الضوئي.", answer: "صحيح" },
+      { q: "النباتات تطلق الأكسجين أثناء عملية البناء الضوئي.", answer: "صحيح" },
+      { q: "النباتات لا تحتاج إلى الماء نهائياً للنمو.", answer: "خطأ" },
+      { q: "التربة الخصبة غنية بالمواد العضوية والمعادن.", answer: "صحيح" },
+      { q: "الجاذبية الأرضية تجذب الأجسام نحو مركز الأرض.", answer: "صحيح" },
+      { q: "على سطح القمر تكون الجاذبية أكبر من جاذبية الأرض.", answer: "خطأ" },
+      { q: "على سطح القمر تكون الجاذبية أضعف من جاذبية الأرض.", answer: "صحيح" },
+      { q: "العقد يساوي 10 سنوات.", answer: "صحيح" },
+      { q: "القرن يساوي 100 سنة.", answer: "صحيح" },
+      { q: "الألفية تساوي 100 سنة فقط.", answer: "خطأ" },
+      { q: "الألفية تساوي 1000 سنة.", answer: "صحيح" },
+      { q: "العدد الزوجي يقبل القسمة على 2 دون باقٍ.", answer: "صحيح" },
+      { q: "العدد 15 هو عدد زوجي.", answer: "خطأ" },
+      { q: "العدد 24 هو عدد زوجي.", answer: "صحيح" },
+      { q: "12 × 12 يساوي 144.", answer: "صحيح" },
+      { q: "9 × 7 يساوي 63.", answer: "صحيح" },
+      { q: "8 × 6 يساوي 42.", answer: "خطأ" },
+      { q: "8 × 6 يساوي 48.", answer: "صحيح" },
+      { q: "100 - 45 يساوي 55.", answer: "صحيح" },
+      { q: "250 + 250 يساوي 500.", answer: "صحيح" }
+    ];
+
+    let selectedQuestions = [];
+    let currentQuestionIndex = 0;
+    let correctAnswersCount = 0;
+    let earnedSessionPoints = 0;
+    let isQuestionLocked = false;
+    let isPausedByModal = false;
+
+    let remainingSeconds = QUESTION_DURATION;
+    let tickInterval = null;
+    let advanceTimeout = null;
+    let audioCtx = null;
+
+    const topPointsBadge = document.getElementById("topPointsBadge");
+    const quizActiveArea = document.getElementById("quizActiveArea");
+    const questionCounter = document.getElementById("questionCounter");
+    const progressFill = document.getElementById("progressFill");
+    const countdownNumber = document.getElementById("countdownNumber");
+    const questionText = document.getElementById("questionText");
+    const trueBtn = document.getElementById("trueBtn");
+    const falseBtn = document.getElementById("falseBtn");
+    const allTfBtns = [trueBtn, falseBtn];
+
+    const summaryCard = document.getElementById("summaryCard");
+    const correctCountDisplay = document.getElementById("correctCountDisplay");
+    const earnedPointsDisplay = document.getElementById("earnedPointsDisplay");
+    const saveStatusText = document.getElementById("saveStatusText");
+    const returnHomeBtn = document.getElementById("returnHomeBtn");
+
+    const exitModal = document.getElementById("exitModal");
+    const closeQuizBtn = document.getElementById("closeQuizBtn");
+    const confirmExitYes = document.getElementById("confirmExitYes");
+    const confirmExitNo = document.getElementById("confirmExitNo");
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function syncPointsNow() {
+      try {
+        localStorage.setItem(pointsStorageKey, String(currentTotalPoints));
+      } catch (e) {}
+    }
+
+    function updateHeaderPoints() {
+      topPointsBadge.textContent = `${currentTotalPoints} نقطة`;
+      syncPointsNow();
+    }
+
+    function playCorrectSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } catch (e) {}
+    }
+
+    function stopTimers() {
+      if (tickInterval) {
+        clearInterval(tickInterval);
+        tickInterval = null;
+      }
+      if (advanceTimeout) {
+        clearTimeout(advanceTimeout);
+        advanceTimeout = null;
+      }
+    }
+
+    function startQuestionTimer() {
+      stopTimers();
+      remainingSeconds = QUESTION_DURATION;
+      countdownNumber.textContent = remainingSeconds;
+      progressFill.style.width = "100%";
+
+      const startTime = Date.now();
+      const durationMs = QUESTION_DURATION * 1000;
+
+      tickInterval = setInterval(() => {
+        if (isPausedByModal || isQuestionLocked) return;
+
+        const elapsedMs = Date.now() - startTime;
+        const clampedElapsed = Math.min(elapsedMs, durationMs);
+        const widthPercent = Math.max(0, 100 - (clampedElapsed / durationMs) * 100);
+        progressFill.style.width = `${widthPercent}%`;
+
+        const secsLeft = Math.max(0, Math.ceil((durationMs - clampedElapsed) / 1000));
+        countdownNumber.textContent = secsLeft;
+
+        if (clampedElapsed >= durationMs) {
+          stopTimers();
+          handleTimeOutOrWrong(null);
+        }
+      }, 80);
+    }
+
+    function renderCurrentQuestion() {
+      isQuestionLocked = false;
+      const item = selectedQuestions[currentQuestionIndex];
+      questionCounter.textContent = `السؤال ${currentQuestionIndex + 1} من ${TOTAL_QUESTIONS}`;
+      questionText.textContent = item.q;
+
+      allTfBtns.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove("correct-answer", "wrong-answer");
+      });
+
+      startQuestionTimer();
+    }
+
+    function handleAnswerClick(clickedBtn) {
+      if (isQuestionLocked || isPausedByModal) return;
+      isQuestionLocked = true;
+      stopTimers();
+
+      const currentQ = selectedQuestions[currentQuestionIndex];
+      allTfBtns.forEach((b) => (b.disabled = true));
+
+      if (clickedBtn.dataset.value === currentQ.answer) {
+        clickedBtn.classList.add("correct-answer");
+        correctAnswersCount++;
+        earnedSessionPoints += POINTS_PER_CORRECT;
+        currentTotalPoints += POINTS_PER_CORRECT;
+        updateHeaderPoints();
+        playCorrectSound();
+      } else {
+        handleTimeOutOrWrong(clickedBtn);
+        return;
+      }
+
+      advanceTimeout = setTimeout(() => {
+        moveToNextStep();
+      }, 1100);
+    }
+
+    function handleTimeOutOrWrong(wrongBtn) {
+      isQuestionLocked = true;
+      stopTimers();
+      progressFill.style.width = "0%";
+      countdownNumber.textContent = "0";
+
+      const currentQ = selectedQuestions[currentQuestionIndex];
+      allTfBtns.forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.value === currentQ.answer) {
+          b.classList.add("correct-answer");
+        }
+      });
+
+      if (wrongBtn) {
+        wrongBtn.classList.add("wrong-answer");
+      }
+
+      advanceTimeout = setTimeout(() => {
+        moveToNextStep();
+      }, 1300);
+    }
+
+    function moveToNextStep() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < TOTAL_QUESTIONS) {
+        renderCurrentQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function persistPointsToStorage() {
+      saveStatusText.classList.remove("saved", "error");
+      saveStatusText.onclick = null;
+      saveStatusText.textContent = "جاري حفظ النقاط...";
+      returnHomeBtn.disabled = true;
+
+      setTimeout(() => {
+        try {
+          syncPointsNow();
+          saveStatusText.textContent = "تم حفظ النقاط بنجاح في حسابك.";
+          saveStatusText.classList.add("saved");
+          returnHomeBtn.disabled = false;
+        } catch (err) {
+          saveStatusText.textContent = "تعذر حفظ النقاط. اضغط هنا لإعادة المحاولة.";
+          saveStatusText.classList.add("error");
+          saveStatusText.onclick = persistPointsToStorage;
+          returnHomeBtn.disabled = true;
+        }
+      }, 350);
+    }
+
+    function finishQuiz() {
+      stopTimers();
+      quizActiveArea.style.display = "none";
+      summaryCard.classList.add("active");
+
+      correctCountDisplay.textContent = `${correctAnswersCount} / ${TOTAL_QUESTIONS}`;
+      earnedPointsDisplay.textContent = `+${earnedSessionPoints}`;
+
+      persistPointsToStorage();
+    }
+
+    function openExitModal() {
+      if (summaryCard.classList.contains("active")) {
+        syncPointsNow();
+        window.location.href = "home.html";
+        return;
+      }
+      isPausedByModal = true;
+      stopTimers();
+      exitModal.classList.add("open");
+    }
+
+    function closeExitModal() {
+      exitModal.classList.remove("open");
+      isPausedByModal = false;
+      if (!isQuestionLocked && !summaryCard.classList.contains("active")) {
+        renderCurrentQuestion();
+      }
+    }
+
+    trueBtn.addEventListener("click", () => handleAnswerClick(trueBtn));
+    falseBtn.addEventListener("click", () => handleAnswerClick(falseBtn));
+
+    closeQuizBtn.addEventListener("click", openExitModal);
+    confirmExitNo.addEventListener("click", closeExitModal);
+    confirmExitYes.addEventListener("click", () => {
+      syncPointsNow();
+      stopTimers();
+      window.location.href = "home.html";
+    });
+
+    returnHomeBtn.addEventListener("click", () => {
+      if (!returnHomeBtn.disabled) {
+        syncPointsNow();
+        window.location.href = "home.html";
+      }
+    });
+
+    function initQuiz() {
+      updateHeaderPoints();
+      selectedQuestions = shuffleArray(trueFalseBank).slice(0, TOTAL_QUESTIONS);
+      renderCurrentQuestion();
+    }
+
+    initQuiz();
+  </script>
+</body>
+</html>
